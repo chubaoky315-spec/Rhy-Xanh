@@ -1,0 +1,2728 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RHY XANH 2.0 – Lớp 11B13 | AI Tự Học & Chuỗi Sống Xanh</title>
+
+    <!-- Tải Tailwind CSS để xây dựng giao diện chuẩn di động & trình chiếu -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Phông chữ Inter hỗ trợ tiếng Việt sắc nét -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Tải bất đồng bộ TensorFlow.js & MobileNet (không làm chậm hay treo trang khi ngoại tuyến) -->
+    <script async src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js" onload="initTFModel()"></script>
+    <script async src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js" onload="initTFModel()"></script>
+
+    <!-- Cấu hình bảng màu thương hiệu RHY XANH & Lửa Chuỗi TikTok -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#F7F7EF',
+                        sage: {
+                            50: '#F1F8F3',
+                            100: '#DFF0E3',
+                            200: '#C0E1C9',
+                            300: '#93CCA3',
+                            500: '#4A8B5C',
+                            600: '#357347',
+                            700: '#275936',
+                            800: '#1D4429',
+                        },
+                        flame: {
+                            50: '#FFF4ED',
+                            100: '#FFE4D1',
+                            400: '#FF8A4C',
+                            500: '#FF5A1F',
+                            600: '#E03E0B',
+                        },
+                        earth: '#8C6D46'
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* Tinh chỉnh cảm giác ứng dụng điện thoại mượt mà */
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top left, #E3F0E6, #DDE6DF 60%, #D3E0D6);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Tia laser quét rác AI */
+        @keyframes scanLine {
+            0% { top: 8%; opacity: 0.25; }
+            50% { top: 88%; opacity: 1; }
+            100% { top: 8%; opacity: 0.25; }
+        }
+        .animate-scan {
+            animation: scanLine 1.3s ease-in-out infinite;
+        }
+
+        /* Hiệu ứng lửa chuỗi TikTok bập bùng */
+        @keyframes flameFlicker {
+            0%, 100% { transform: scale(1) rotate(-2deg); filter: drop-shadow(0 0 8px rgba(255, 90, 31, 0.55)); }
+            50% { transform: scale(1.1) rotate(2deg); filter: drop-shadow(0 0 14px rgba(255, 138, 76, 0.85)); }
+        }
+        .animate-flame {
+            animation: flameFlicker 1.6s ease-in-out infinite;
+        }
+
+        /* Vòng tròn hít thở Sống chậm */
+        @keyframes breatheCircle {
+            0%, 100% { transform: scale(0.84); opacity: 0.78; }
+            50% { transform: scale(1.18); opacity: 1; }
+        }
+        .animate-breathe {
+            animation: breatheCircle 8s ease-in-out infinite;
+        }
+
+        /* Cây xanh nảy nhẹ khi nhận điểm */
+        @keyframes plantPop {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.13); }
+            100% { transform: scale(1); }
+        }
+        .animate-plant-pop {
+            animation: plantPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Hiệu ứng xuất hiện mượt cho thẻ và hộp thoại */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.95) translateY(8px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop-in {
+            animation: popIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Ẩn thanh cuộn nhưng giữ cuộn mượt */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center sm:py-5 sm:px-4">
+
+    <!-- KHUNG ỨNG DỤNG CHÍNH: Linh hoạt giữa chế độ Điện thoại và Chế độ Trình chiếu Lớp học -->
+    <div id="appShell" class="w-full max-w-md min-h-screen sm:min-h-[840px] sm:max-h-[890px] bg-cream sm:rounded-[36px] sm:shadow-2xl sm:border-[6px] sm:border-white flex flex-col relative overflow-hidden transition-all duration-300">
+
+        <!-- ========================================================= -->
+        <!-- THANH TIÊU ĐỀ ĐẦU TRANG (HEADER)                          -->
+        <!-- ========================================================= -->
+        <header class="px-4 pt-4 pb-3 bg-cream/95 backdrop-blur-md sticky top-0 z-30 border-b border-sage-100">
+            <div class="flex items-center justify-between gap-2">
+                <!-- Logo & Tên dự án RHY XANH -->
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sage-500 to-sage-700 flex items-center justify-center text-white shadow-md shrink-0">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22v-9" />
+                            <path d="M12 13C12 8 16 5 21 5c0 5-3 9-9 8Z" />
+                            <path d="M12 15C12 10.5 8.5 7.5 3 7.5c0 4.5 3 8 9 7.5Z" />
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <h1 class="text-base font-black tracking-tight text-sage-800 leading-none truncate">RHY XANH</h1>
+                            <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800">AI 2.0</span>
+                        </div>
+                        <p class="text-[11px] font-medium text-sage-600 mt-1 truncate">Lớp 11B13 • Sống xanh học đường</p>
+                    </div>
+                </div>
+
+                <!-- Cụm trạng thái: Chuỗi + Điểm + Âm thanh + Trình chiếu -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="switchTab('streaks')" title="Xem chuỗi sống xanh" class="flex items-center gap-1 bg-flame-50 hover:bg-flame-100 border border-flame-100 px-2.5 py-1.5 rounded-full shadow-sm transition active:scale-95">
+                        <span id="headerFlameIcon" class="text-sm leading-none grayscale opacity-50">🔥</span>
+                        <span id="headerStreakNum" class="text-xs font-extrabold text-flame-600">0</span>
+                    </button>
+
+                    <div class="flex items-center gap-1 bg-white px-2.5 py-1.5 rounded-full shadow-sm border border-sage-100">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span id="headerPoints" class="text-xs font-extrabold text-sage-800">0đ</span>
+                    </div>
+
+                    <button type="button" id="soundToggleBtn" onclick="toggleSound()" title="Bật/Tắt hiệu ứng âm thanh" class="w-8 h-8 rounded-full bg-white border border-sage-100 flex items-center justify-center text-sage-700 hover:bg-sage-50 transition">
+                        <span id="soundIcon" class="text-xs">🔊</span>
+                    </button>
+
+                    <button type="button" id="wideModeBtn" onclick="toggleWideMode()" title="Chế độ Trình chiếu lớp học" class="hidden sm:flex w-8 h-8 rounded-full bg-white border border-sage-100 items-center justify-center text-sage-700 hover:bg-sage-50 transition">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <polyline points="15 3 21 3 21 9" /><polyline points="9 21 3 21 3 15" />
+                            <line x1="21" y1="3" x2="14" y2="10" /><line x1="3" y1="21" x2="10" y2="14" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- THÔNG BÁO NỔI (TOAST) THAY THẾ ALERT() -->
+        <div id="toastContainer" class="fixed top-5 left-1/2 -translate-x-1/2 z-[70] pointer-events-none transition-all duration-300 opacity-0 -translate-y-4 w-[92%] max-w-sm">
+            <div id="toastMessage" class="bg-sage-800 text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-2xl shadow-2xl text-center border border-sage-600">
+                Thông báo
+            </div>
+        </div>
+
+        <!-- VÙNG NỘI DUNG CHÍNH CUỘN DỌC -->
+        <main class="flex-1 overflow-y-auto no-scrollbar px-4 pt-4 pb-28 space-y-5">
+
+            <!-- ========================================================= -->
+            <!-- TAB 1: VƯỜN 5R (TRANG CHỦ)                                -->
+            <!-- ========================================================= -->
+            <section id="tab-home" class="tab-section space-y-4">
+
+                <!-- Banner Chuỗi Nhanh kiểu TikTok -->
+                <div onclick="switchTab('streaks')" class="cursor-pointer bg-gradient-to-r from-orange-500 via-flame-500 to-amber-500 rounded-3xl p-4 text-white shadow-md relative overflow-hidden active:scale-[0.99] transition">
+                    <div class="absolute -right-4 -top-6 w-28 h-28 bg-white/15 rounded-full blur-md"></div>
+                    <div class="flex items-center justify-between gap-3 relative z-10">
+                        <div class="flex items-center gap-3">
+                            <div id="homeBannerFlame" class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-3xl shrink-0">
+                                🔥
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span id="homeStreakTitle" class="text-sm font-black">Chuỗi 0 ngày • Chưa thắp lửa</span>
+                                    <span id="homeStreakStatusPill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/25">🔒 Cần 1 việc xanh</span>
+                                </div>
+                                <p class="text-[11px] text-orange-50 mt-0.5">
+                                    Lớp 11B13 đang giữ chuỗi <strong id="homeClassStreak">14 ngày</strong> • Làm 1 việc 5R hoặc Quét AI để điểm danh!
+                                </p>
+                            </div>
+                        </div>
+                        <span class="text-lg font-bold opacity-90">›</span>
+                    </div>
+                </div>
+
+                <!-- Thẻ Vườn cây 5R trung tâm -->
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-sage-100 text-center relative overflow-hidden">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sage-50 text-sage-700 text-xs font-bold">
+                            <span>🌱</span>
+                            <span id="plantStageName">Hạt mầm ý thức</span>
+                        </div>
+                        <button type="button" onclick="switchTab('scan')" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-full transition">
+                            🤖 Quét rác AI +10đ
+                        </button>
+                    </div>
+
+                    <!-- Minh họa cây xanh phát triển theo điểm (SVG động) -->
+                    <div id="plantVisual" class="w-28 h-28 mx-auto my-1 flex items-center justify-center transition-transform"></div>
+
+                    <h2 class="text-lg font-extrabold text-sage-800 mt-1">Vườn Rhy Xanh 5R</h2>
+                    <p class="text-xs text-sage-600 mt-0.5">
+                        Đã cắt giảm: <strong id="plasticSaved" class="text-sage-800">0 túi nhựa</strong> • Đóng góp <strong id="homeAiSamples" class="text-emerald-700">1 mẫu</strong> dạy AI
+                    </p>
+
+                    <!-- Thanh tiến trình phát triển cây -->
+                    <div class="mt-3.5">
+                        <div class="flex justify-between text-[11px] font-semibold text-gray-500 mb-1">
+                            <span>Tiến trình mầm xanh</span>
+                            <span id="progressText">0 / 100 điểm</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-sage-50 rounded-full overflow-hidden">
+                            <div id="progressBar" class="h-full bg-gradient-to-r from-sage-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- 3 chỉ số tổng quan -->
+                    <div class="grid grid-cols-3 gap-2 mt-4 pt-3.5 border-t border-gray-100">
+                        <div class="bg-cream rounded-2xl p-2">
+                            <p class="text-[10px] font-medium text-gray-500">5R Hôm nay</p>
+                            <p id="statDone" class="text-sm font-extrabold text-sage-800 mt-0.5">0/5</p>
+                        </div>
+                        <div class="bg-cream rounded-2xl p-2">
+                            <p class="text-[10px] font-medium text-gray-500">CO₂ giảm</p>
+                            <p id="statCo2" class="text-sm font-extrabold text-sage-800 mt-0.5">0g</p>
+                        </div>
+                        <div class="bg-cream rounded-2xl p-2">
+                            <p class="text-[10px] font-medium text-gray-500">Trí tuệ AI</p>
+                            <p id="statAiLv" class="text-sm font-extrabold text-emerald-700 mt-0.5">Lv.2</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Danh sách hành động 5R thực hành tại trường -->
+                <div>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <h3 class="text-sm font-extrabold text-sage-800">Thử thách 5R tại trường hôm nay</h3>
+                        <button type="button" onclick="requestResetProgress()" class="text-xs font-semibold text-gray-400 hover:text-sage-700 px-2 py-1 rounded-lg">
+                            Làm mới
+                        </button>
+                    </div>
+
+                    <!-- Hộp xác nhận làm mới (thay thế confirm()) -->
+                    <div id="resetConfirmBox" class="hidden mb-3 bg-amber-50 border border-amber-200 rounded-2xl p-3 flex items-center justify-between gap-2 animate-pop-in">
+                        <span class="text-xs text-amber-900 font-semibold">Đặt lại thử thách 5R hôm nay?</span>
+                        <div class="flex gap-1.5">
+                            <button type="button" onclick="cancelReset()" class="px-2.5 py-1 text-xs rounded-xl bg-white text-gray-600 border border-gray-200 font-semibold">Hủy</button>
+                            <button type="button" onclick="confirmReset()" class="px-2.5 py-1 text-xs rounded-xl bg-amber-600 text-white font-bold">Đồng ý</button>
+                        </div>
+                    </div>
+
+                    <div id="checklistContainer" class="space-y-2"></div>
+
+                    <!-- Form thêm hành động xanh cá nhân -->
+                    <form id="customActionForm" class="mt-3 flex gap-2">
+                        <input id="customActionInput" type="text" maxlength="65" placeholder="Thêm hành động xanh ở lớp 11B13..."
+                               class="flex-1 bg-white border border-sage-200 rounded-2xl px-3.5 py-2.5 text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-sage-500">
+                        <button type="submit" class="bg-sage-600 hover:bg-sage-700 active:scale-95 text-white font-bold px-4 py-2.5 rounded-2xl text-sm transition shadow-sm">
+                            + Thêm
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- TAB 2: CHUỖI XANH KIỂU TIKTOK (CÁ NHÂN & HỘI NHÓM)        -->
+            <!-- ========================================================= -->
+            <section id="tab-streaks" class="tab-section hidden space-y-4">
+
+                <!-- Bộ chuyển đổi sub-tab: Cá nhân / Hội nhóm / Bảng tin -->
+                <div class="bg-white p-1.5 rounded-2xl border border-sage-100 grid grid-cols-3 gap-1 shadow-sm">
+                    <button type="button" onclick="switchStreakSubTab('personal')" data-sub="personal" class="streak-sub-btn py-2 rounded-xl text-xs font-extrabold bg-flame-500 text-white shadow-sm transition">
+                        🔥 Cá nhân
+                    </button>
+                    <button type="button" onclick="switchStreakSubTab('groups')" data-sub="groups" class="streak-sub-btn py-2 rounded-xl text-xs font-bold text-gray-500 hover:bg-cream transition">
+                        👥 Hội nhóm
+                    </button>
+                    <button type="button" onclick="switchStreakSubTab('feed')" data-sub="feed" class="streak-sub-btn py-2 rounded-xl text-xs font-bold text-gray-500 hover:bg-cream transition">
+                        🏆 Bảng tin
+                    </button>
+                </div>
+
+                <!-- SUB-TAB 2A: CHUỖI CÁ NHÂN (BẮT ĐẦU TỪ NGÀY 0 + CÓ ĐIỀU KIỆN ĐIỂM DANH) -->
+                <div id="streak-sub-personal" class="space-y-4">
+                    <div class="bg-gradient-to-br from-gray-900 via-slate-900 to-sage-900 rounded-3xl p-5 text-white shadow-lg relative overflow-hidden">
+                        <div class="absolute -top-10 -right-10 w-36 h-36 bg-flame-500/30 rounded-full blur-2xl"></div>
+                        <div class="absolute -bottom-10 -left-10 w-32 h-32 bg-emerald-500/20 rounded-full blur-2xl"></div>
+
+                        <div class="relative z-10">
+                            <div class="flex items-center justify-between gap-2">
+                                <span id="streakTierBadge" class="px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-gray-200 text-[11px] font-extrabold">
+                                    🌱 Khởi đầu chuỗi 0 ngày
+                                </span>
+                                <div class="flex items-center gap-1.5 bg-white/10 px-2.5 py-1 rounded-full text-[11px] font-bold text-sky-200">
+                                    <span>❄️ Khiên:</span>
+                                    <span id="streakFreezeCount">1</span>
+                                </div>
+                            </div>
+
+                            <!-- Số ngày chuỗi lớn -->
+                            <div class="text-center my-4">
+                                <div id="bigFlameEmoji" class="text-6xl inline-block grayscale opacity-45 transition-all">🔥</div>
+                                <div class="mt-1 flex items-baseline justify-center gap-1.5">
+                                    <span id="personalStreakBig" class="text-5xl font-black tracking-tight bg-gradient-to-r from-amber-300 via-orange-400 to-flame-500 bg-clip-text text-transparent">0</span>
+                                    <span class="text-base font-bold text-orange-200">ngày chuỗi</span>
+                                </div>
+                                <p class="text-xs text-gray-300 mt-1">
+                                    Kỷ lục cá nhân: <strong id="personalStreakBest" class="text-white">0 ngày</strong> • Hết hạn sau: <strong id="streakCountdown" class="text-amber-300 font-mono">00:00:00</strong>
+                                </p>
+                            </div>
+
+                            <!-- Khung Điều kiện Điểm danh Ngày (Bắt buộc đạt ít nhất 1 trong 2 điều kiện) -->
+                            <div class="mb-3 bg-white/10 border border-white/15 rounded-2xl p-3 space-y-2 backdrop-blur-sm">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[11px] font-extrabold text-amber-200">📋 Điều kiện điểm danh hôm nay (chọn 1):</span>
+                                    <span id="conditionStatusTag" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/15 text-gray-200 shrink-0">0/1 Chưa đạt</span>
+                                </div>
+                                <div class="space-y-1.5 text-left">
+                                    <button type="button" onclick="switchTab('home')" class="w-full flex items-center justify-between gap-2 text-[11px] bg-black/25 hover:bg-black/35 rounded-xl px-2.5 py-2 transition">
+                                        <span id="cond5RText" class="text-gray-200 font-medium">○ Hoàn thành ít nhất 1 thử thách 5R</span>
+                                        <span id="cond5RBadge" class="text-[10px] font-bold text-amber-300 shrink-0">Làm ngay ›</span>
+                                    </button>
+                                    <button type="button" onclick="switchTab('scan')" class="w-full flex items-center justify-between gap-2 text-[11px] bg-black/25 hover:bg-black/35 rounded-xl px-2.5 py-2 transition">
+                                        <span id="condScanText" class="text-gray-200 font-medium">○ Quét rác AI xác nhận đúng hoặc Dạy AI</span>
+                                        <span id="condScanBadge" class="text-[10px] font-bold text-emerald-300 shrink-0">Quét AI ›</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Lịch 7 ngày trong tuần -->
+                            <div id="weekStreakGrid" class="grid grid-cols-7 gap-1.5 bg-white/10 rounded-2xl p-2.5 backdrop-blur-sm"></div>
+
+                            <!-- Nút hành động thắp lửa ngày -->
+                            <div class="mt-4 grid grid-cols-2 gap-2">
+                                <button type="button" id="ignitePersonalBtn" onclick="ignitePersonalStreakManual()" class="bg-white/10 border border-white/20 text-gray-300 font-extrabold py-3 px-3 rounded-2xl text-xs transition">
+                                    🔒 Chưa đủ ĐK điểm danh
+                                </button>
+                                <button type="button" onclick="switchTab('scan')" class="bg-white/15 hover:bg-white/25 active:scale-95 text-white font-bold py-3 px-3 rounded-2xl text-xs border border-white/20 transition">
+                                    🤖 Quét rác mở khóa
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mốc tiến hóa ngọn lửa & Đổi khiên -->
+                    <div class="bg-white rounded-3xl p-4 shadow-sm border border-sage-100 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-sm font-extrabold text-sage-800">Cấp bậc Lửa Xanh & Đặc quyền AI</h3>
+                            <button type="button" onclick="buyStreakFreeze()" class="text-[11px] font-bold bg-sky-50 hover:bg-sky-100 text-sky-700 px-2.5 py-1 rounded-full border border-sky-200 transition shrink-0">
+                                + Đổi Khiên ❄️ (25đ)
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-4 gap-2 text-center">
+                            <div class="p-2 rounded-2xl bg-orange-50 border border-orange-200">
+                                <div class="text-xl">✨</div>
+                                <p class="text-[10px] font-extrabold text-orange-800 mt-0.5">3 ngày</p>
+                                <p class="text-[9px] text-gray-500">Tia lửa xanh</p>
+                            </div>
+                            <div class="p-2 rounded-2xl bg-flame-50 border border-flame-200">
+                                <div class="text-xl">🔥</div>
+                                <p class="text-[10px] font-extrabold text-flame-600 mt-0.5">7 ngày</p>
+                                <p class="text-[9px] text-gray-500">AI x1.5 XP</p>
+                            </div>
+                            <div class="p-2 rounded-2xl bg-purple-50 border border-purple-200">
+                                <div class="text-xl">💜</div>
+                                <p class="text-[10px] font-extrabold text-purple-800 mt-0.5">14 ngày</p>
+                                <p class="text-[9px] text-gray-500">Huy hiệu VIP</p>
+                            </div>
+                            <div class="p-2 rounded-2xl bg-emerald-50 border border-emerald-200">
+                                <div class="text-xl">💚</div>
+                                <p class="text-[10px] font-extrabold text-emerald-800 mt-0.5">30 ngày</p>
+                                <p class="text-[9px] text-gray-500">Huyền thoại</p>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-gray-500 leading-relaxed bg-cream p-3 rounded-2xl">
+                            💡 <strong>Chống điểm danh ảo:</strong> Người dùng phải thực sự làm 1 hành động 5R hoặc Quét/Dạy AI 1 mẫu rác mới được mở khóa nút điểm danh thắp lửa chuỗi!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- SUB-TAB 2B: CHUỖI HỘI NHÓM / LỚP HỌC / CẶP ĐÔI -->
+                <div id="streak-sub-groups" class="hidden space-y-3.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-sage-800">Chuỗi Hội Nhóm & Cặp Đôi</h3>
+                            <p class="text-[11px] text-gray-500">Cùng lớp 11B13 thắp lửa mỗi ngày để không đứt chuỗi!</p>
+                        </div>
+                        <button type="button" onclick="openCreateGroupModal()" class="bg-sage-700 hover:bg-sage-800 active:scale-95 text-white text-xs font-bold px-3 py-2 rounded-2xl shadow-sm transition shrink-0">
+                            + Tạo nhóm
+                        </button>
+                    </div>
+
+                    <div id="groupStreaksContainer" class="space-y-3"></div>
+                </div>
+
+                <!-- SUB-TAB 2C: BẢNG TIN TIẾP LỬA & XẾP HẠNG TRƯỜNG HỌC -->
+                <div id="streak-sub-feed" class="hidden space-y-4">
+                    <div class="bg-white rounded-3xl p-4 shadow-sm border border-sage-100 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-extrabold text-sage-800">🏆 Top Chuỗi Xanh Trường Học</h3>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Tuần này</span>
+                        </div>
+                        <div id="schoolLeaderboard" class="space-y-2"></div>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <h3 class="text-sm font-extrabold text-sage-800 px-1">⚡ Hoạt động giữ chuỗi & Dạy AI mới nhất</h3>
+                        <div id="ecoFeedContainer" class="space-y-2.5"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- TAB 3: QUÉT RÁC AI TRƯỜNG HỌC & TỰ HỌC HỎI                -->
+            <!-- ========================================================= -->
+            <section id="tab-scan" class="tab-section hidden space-y-4">
+
+                <!-- Bảng Trạng Thái Bộ Não AI Trường Học -->
+                <div class="bg-gradient-to-r from-sage-800 via-emerald-800 to-teal-800 rounded-3xl p-4 text-white shadow-md">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-10 h-10 rounded-2xl bg-white/15 flex items-center justify-center text-xl shrink-0">🧠</div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <h2 class="text-sm font-extrabold truncate">Trí Tuệ AI Trường Học</h2>
+                                    <span id="aiLevelBadge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-400 text-sage-900 shrink-0">Lv.2</span>
+                                </div>
+                                <p id="aiEngineStatus" class="text-[11px] text-emerald-200 mt-0.5 truncate">⚡ AI Phân tích cục bộ + Tự học sẵn sàng</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="openAiMemoryModal()" class="bg-white/15 hover:bg-white/25 border border-white/20 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl transition shrink-0">
+                            📚 Bộ nhớ (<span id="aiMemoryCount">10</span>)
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-white/15 text-center">
+                        <div class="bg-black/20 rounded-xl p-2">
+                            <p class="text-[10px] text-emerald-200">Độ chính xác</p>
+                            <p id="aiAccuracyStat" class="text-sm font-black text-white">93%</p>
+                        </div>
+                        <div class="bg-black/20 rounded-xl p-2">
+                            <p class="text-[10px] text-emerald-200">Lượt quét lớp</p>
+                            <p id="aiScansStat" class="text-sm font-black text-white">42</p>
+                        </div>
+                        <div class="bg-black/20 rounded-xl p-2">
+                            <p class="text-[10px] text-emerald-200">Mẫu mới đã học</p>
+                            <p id="aiLearnedStat" class="text-sm font-black text-amber-300">+1 mẫu</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Khung Camera AI Trực Tiếp / Tải ảnh / Gõ tên rác -->
+                <div class="bg-white rounded-3xl p-4 shadow-sm border border-sage-100 space-y-3.5">
+                    <div id="scannerFrame" class="relative rounded-2xl bg-slate-900 text-white h-52 flex flex-col items-center justify-center overflow-hidden border-2 border-sage-200">
+                        <video id="liveCameraVideo" autoplay playsinline muted class="hidden absolute inset-0 w-full h-full object-cover"></video>
+                        <img id="previewUploadImg" alt="Ảnh vật phẩm rác" class="hidden absolute inset-0 w-full h-full object-cover">
+                        <canvas id="featureCanvas" class="hidden" width="64" height="64"></canvas>
+
+                        <!-- Tia laser quét AI -->
+                        <div id="scanLaser" class="hidden absolute left-4 right-4 h-1 bg-emerald-300 shadow-[0_0_18px_#34d399] rounded-full animate-scan z-20"></div>
+
+                        <!-- Góc khung ngắm -->
+                        <div class="absolute top-3 left-3 w-6 h-6 border-t-[3px] border-l-[3px] border-emerald-400 rounded-tl-lg z-10"></div>
+                        <div class="absolute top-3 right-3 w-6 h-6 border-t-[3px] border-r-[3px] border-emerald-400 rounded-tr-lg z-10"></div>
+                        <div class="absolute bottom-3 left-3 w-6 h-6 border-b-[3px] border-l-[3px] border-emerald-400 rounded-bl-lg z-10"></div>
+                        <div class="absolute bottom-3 right-3 w-6 h-6 border-b-[3px] border-r-[3px] border-emerald-400 rounded-br-lg z-10"></div>
+
+                        <!-- Nút chụp khi đang bật Camera trực tiếp -->
+                        <div id="liveCameraControls" class="hidden absolute bottom-3 left-0 right-0 flex justify-center gap-2 z-20 px-4">
+                            <button type="button" onclick="captureLiveFrame()" class="bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-white font-extrabold text-xs px-4 py-2 rounded-full shadow-lg flex items-center gap-1.5">
+                                <span>📸</span> Chụp & Phân tích AI
+                            </button>
+                            <button type="button" onclick="stopLiveCamera()" class="bg-black/60 hover:bg-black/80 text-white font-bold text-xs px-3 py-2 rounded-full">
+                                Tắt
+                            </button>
+                        </div>
+
+                        <!-- Trạng thái chờ khung ngắm -->
+                        <div id="scannerPlaceholder" class="relative z-10 text-center px-5">
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center mx-auto mb-2">
+                                <svg class="w-6 h-6 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                                    <circle cx="12" cy="13" r="4"/>
+                                </svg>
+                            </div>
+                            <p id="scannerStatusText" class="text-xs font-semibold text-emerald-100 leading-relaxed">
+                                Mở Camera trực tiếp, tải ảnh, gõ tên rác hoặc bấm mẫu rác trường học bên dưới
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Hàng nút Camera & Tải ảnh -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="startLiveCamera()" class="flex items-center justify-center gap-1.5 bg-sage-700 hover:bg-sage-800 active:scale-[0.98] text-white font-bold py-2.5 px-3 rounded-2xl text-xs transition shadow-sm">
+                            <span>📹</span> Mở Camera AI
+                        </button>
+                        <label for="trashImageInput" class="flex items-center justify-center gap-1.5 bg-sage-100 hover:bg-sage-200 active:scale-[0.98] text-sage-800 font-bold py-2.5 px-3 rounded-2xl text-xs cursor-pointer transition">
+                            <span>🖼️</span> Tải ảnh rác
+                        </label>
+                        <input id="trashImageInput" type="file" accept="image/*" class="hidden">
+                    </div>
+
+                    <!-- Thanh hỏi AI nhanh bằng tên vật phẩm -->
+                    <form id="textScanForm" class="flex gap-2">
+                        <input id="textScanInput" type="text" placeholder="Gõ tên rác ở trường (vd: bút bi hỏng, hộp xốp...)"
+                               class="flex-1 bg-cream border border-sage-200 rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-sage-500">
+                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold px-3.5 py-2.5 rounded-2xl text-xs transition shrink-0">
+                            Phân tích
+                        </button>
+                    </form>
+
+                    <!-- Các mẫu rác đặc thù trường học để demo 1 chạm -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <p class="text-[11px] font-extrabold text-sage-700 uppercase tracking-wide">Demo nhanh rác học đường:</p>
+                            <button type="button" onclick="openTrainModal('')" class="text-[11px] font-bold text-flame-600 hover:underline">
+                                + Dạy AI rác mới
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="demoTrashButtons"></div>
+                    </div>
+                </div>
+
+                <!-- THẺ KẾT QUẢ PHÂN TÍCH AI + PHẢN HỒI TỰ HỌC -->
+                <div id="scanResultCard" class="hidden bg-white rounded-3xl p-5 shadow-md border-2 border-emerald-200 space-y-3.5 animate-pop-in">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <span id="resSourceBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">
+                            🧠 AI Nhận diện chuẩn
+                        </span>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[10px] font-semibold text-gray-500">Độ tin cậy:</span>
+                            <span id="resConfidence" class="text-xs font-black text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg">96%</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <h3 id="resTitle" class="text-lg font-black text-gray-900 leading-tight">Tên vật phẩm</h3>
+                            <div class="flex items-center gap-1.5 mt-1.5 flex-wrap">
+                                <span id="resBinBadge" class="inline-block px-2.5 py-1 rounded-xl text-[11px] font-extrabold border">
+                                    🔵 Thùng Xanh Dương – Tái chế
+                                </span>
+                                <span id="resR5Badge" class="inline-block px-2 py-1 rounded-xl text-[10px] font-bold bg-cream text-sage-700 border border-sage-200">
+                                    Recycle
+                                </span>
+                            </div>
+                        </div>
+                        <span id="resIcon" class="text-4xl shrink-0">♻️</span>
+                    </div>
+
+                    <div class="bg-cream rounded-2xl p-3.5 space-y-1.5 border border-sage-100">
+                        <p class="text-[11px] font-extrabold text-sage-800 uppercase tracking-wide">📋 Cách xử lý tại trường học:</p>
+                        <p id="resGuide" class="text-xs sm:text-sm text-gray-700 leading-relaxed"></p>
+                    </div>
+
+                    <p id="resTip" class="text-xs text-sage-700 font-semibold leading-relaxed"></p>
+
+                    <!-- Cơ chế Human-in-the-Loop giúp AI tự học -->
+                    <div class="pt-3 border-t border-gray-100 space-y-2.5">
+                        <p class="text-[11px] font-bold text-gray-500 text-center">
+                            🤖 Xác nhận kết quả hoặc dạy lại AI để mở khóa điểm danh chuỗi hôm nay:
+                        </p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" id="confirmAiRightBtn" onclick="confirmAiPrediction()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold py-2.5 px-3 rounded-2xl text-xs transition shadow-sm">
+                                👍 Chính xác (+10đ)
+                            </button>
+                            <button type="button" onclick="openTrainModalFromCurrent()" class="bg-amber-50 hover:bg-amber-100 active:scale-95 text-amber-900 border border-amber-300 font-extrabold py-2.5 px-3 rounded-2xl text-xs transition">
+                                🎓 Dạy lại AI (+15đ)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- TAB 4: TIẾT KIỆM NĂNG LƯỢNG & NHẬN DIỆN XANH GIẢ TẠO      -->
+            <!-- ========================================================= -->
+            <section id="tab-energy" class="tab-section hidden space-y-4">
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-sage-100 space-y-3.5">
+                    <div>
+                        <h2 class="text-base font-extrabold text-sage-800">⚡ Tiết kiệm năng lượng lớp 11B13</h2>
+                        <p class="text-xs text-gray-500 mt-0.5">Bật các thói quen lớp bạn đang làm để tính lượng điện & CO₂ giảm mỗi tháng.</p>
+                    </div>
+
+                    <div id="energyToggles" class="space-y-2"></div>
+
+                    <div class="bg-gradient-to-br from-sage-700 to-sage-800 text-white rounded-2xl p-4 grid grid-cols-2 gap-3 text-center">
+                        <div>
+                            <p class="text-[11px] text-sage-200">Điện tiết kiệm / tháng</p>
+                            <p id="energyKwh" class="text-2xl font-black mt-0.5">0 kWh</p>
+                        </div>
+                        <div class="border-l border-sage-600">
+                            <p class="text-[11px] text-sage-200">Khí thải CO₂ giảm</p>
+                            <p id="energyCo2" class="text-2xl font-black mt-0.5">0 kg</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trắc nghiệm Xanh Thật vs Xanh Giả Tạo -->
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-sage-100 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="px-2.5 py-1 rounded-full bg-purple-50 text-purple-700 text-[11px] font-extrabold">⚖️ Góc nhìn đa chiều</span>
+                        <span id="quizCounter" class="text-xs font-bold text-gray-400">Câu 1 / 4</span>
+                    </div>
+
+                    <h3 class="text-base font-extrabold text-gray-800">Nhận diện "Xanh giả tạo"</h3>
+                    <p id="quizQuestion" class="text-sm text-gray-700 leading-relaxed bg-cream p-3.5 rounded-2xl"></p>
+
+                    <div class="grid grid-cols-2 gap-2.5 pt-1">
+                        <button type="button" onclick="answerQuiz('real')" class="bg-sage-50 hover:bg-sage-100 border border-sage-200 text-sage-800 font-bold py-3 px-3 rounded-2xl text-xs transition active:scale-95">
+                            🌿 Sống xanh từ Tâm
+                        </button>
+                        <button type="button" onclick="answerQuiz('fake')" class="bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 font-bold py-3 px-3 rounded-2xl text-xs transition active:scale-95">
+                            🎭 Xanh giả tạo / Lệch lạc
+                        </button>
+                    </div>
+
+                    <div id="quizFeedback" class="hidden rounded-2xl p-3.5 text-xs leading-relaxed"></div>
+
+                    <button type="button" id="nextQuizBtn" onclick="nextQuiz()" class="hidden w-full bg-sage-700 text-white font-bold py-2.5 rounded-2xl text-sm hover:bg-sage-800 transition">
+                        Câu tình huống tiếp theo →
+                    </button>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- TAB 5: GÓC SỐNG CHẬM - THÔNG ĐIỆP & CAM KẾT               -->
+            <!-- ========================================================= -->
+            <section id="tab-slow" class="tab-section hidden space-y-4">
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-sage-100 space-y-3.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-earth uppercase tracking-wider">📖 Thông điệp hôm nay</span>
+                        <button type="button" onclick="nextQuote()" class="text-xs font-bold text-sage-700 bg-sage-50 hover:bg-sage-100 px-3 py-1.5 rounded-full transition">
+                            ↻ Đổi câu khác
+                        </button>
+                    </div>
+
+                    <blockquote id="quoteText" class="text-base font-bold text-sage-800 italic leading-relaxed"></blockquote>
+                    <p id="quoteAuthor" class="text-xs font-bold text-sage-600 text-right"></p>
+
+                    <button type="button" onclick="copyCurrentQuote()" class="w-full py-2.5 rounded-2xl bg-cream hover:bg-sage-50 text-sage-700 font-bold text-xs border border-sage-100 transition">
+                        📋 Sao chép trích dẫn
+                    </button>
+                </div>
+
+                <!-- Bài tập hít thở 1 phút -->
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-sage-100 text-center space-y-3.5">
+                    <div>
+                        <h3 class="text-base font-extrabold text-sage-800">1 phút Sống chậm</h3>
+                        <p class="text-xs text-gray-500 mt-0.5">Thư giãn giữa giờ học để nuôi dưỡng tâm hồn xanh.</p>
+                    </div>
+
+                    <div class="py-3 flex flex-col items-center justify-center">
+                        <div id="breathCircle" class="w-28 h-28 rounded-full bg-gradient-to-br from-sage-100 to-sage-200 border-4 border-sage-500/30 flex items-center justify-center shadow-inner transition-all">
+                            <span id="breathLabel" class="text-sm font-extrabold text-sage-800">Sẵn sàng</span>
+                        </div>
+                        <p id="breathTimerText" class="text-xs font-bold text-sage-600 mt-3.5">Thời gian: 60 giây</p>
+                    </div>
+
+                    <button type="button" id="breathToggleBtn" onclick="toggleBreathing()" class="w-full bg-sage-600 hover:bg-sage-700 text-white font-bold py-3 rounded-2xl text-sm transition shadow-sm">
+                        Bắt đầu thư giãn
+                    </button>
+                </div>
+
+                <!-- Lời cam kết cá nhân -->
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-sage-100 space-y-3">
+                    <h3 class="text-base font-extrabold text-sage-800">Lời cam kết "Rhy Xanh từ Tâm"</h3>
+                    <textarea id="pledgeInput" rows="2" placeholder="Ví dụ: Tuần này mình sẽ mang bình nước cá nhân và phân loại vỏ hộp sữa ở lớp 11B13..."
+                              class="w-full bg-cream border border-sage-200 rounded-2xl p-3 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-sage-500"></textarea>
+                    <button type="button" onclick="savePledge()" class="w-full bg-sage-100 hover:bg-sage-200 text-sage-800 font-extrabold py-2.5 rounded-2xl text-sm transition">
+                        🌿 Lưu cam kết (+5 điểm xanh)
+                    </button>
+                    <div id="savedPledgeBox" class="hidden bg-sage-50 border border-sage-200 rounded-2xl p-3 text-xs font-medium text-sage-800"></div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ========================================================= -->
+        <!-- THANH ĐIỀU HƯỚNG DƯỚI CÙNG (5 TAB - NÚT QUÉT AI NỔI BẬT)  -->
+        <!-- ========================================================= -->
+        <nav class="absolute bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-sage-100 px-2 py-2 flex justify-around items-end z-30">
+            <button type="button" onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-2xl text-sage-700 bg-sage-50 transition">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M12 22v-9" /><path d="M12 13C12 8 16 5 21 5c0 5-3 9-9 8Z" /><path d="M12 15C12 10.5 8.5 7.5 3 7.5c0 4.5 3 8 9 7.5Z" />
+                </svg>
+                <span class="text-[10px] font-bold">Vườn 5R</span>
+            </button>
+
+            <button type="button" onclick="switchTab('streaks')" data-tab="streaks" class="nav-btn relative flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-2xl text-gray-400 hover:text-flame-600 transition">
+                <span id="navStreakDot" class="absolute top-1 right-2 w-2 h-2 rounded-full bg-flame-500"></span>
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+                </svg>
+                <span class="text-[10px] font-bold">Chuỗi 🔥</span>
+            </button>
+
+            <button type="button" onclick="switchTab('scan')" data-tab="scan" class="nav-btn-center -mt-6 flex flex-col items-center gap-1 transition active:scale-95">
+                <div id="centerScanCircle" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-sage-700 text-white shadow-lg shadow-emerald-600/30 border-4 border-white flex items-center justify-center">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                        <path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" />
+                        <path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+                        <line x1="7" y1="12" x2="17" y2="12" />
+                    </svg>
+                </div>
+                <span class="text-[10px] font-extrabold text-sage-800">Quét AI</span>
+            </button>
+
+            <button type="button" onclick="switchTab('energy')" data-tab="energy" class="nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-2xl text-gray-400 hover:text-sage-700 transition">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                </svg>
+                <span class="text-[10px] font-bold">Tiết kiệm</span>
+            </button>
+
+            <button type="button" onclick="switchTab('slow')" data-tab="slow" class="nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-2xl text-gray-400 hover:text-sage-700 transition">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                </svg>
+                <span class="text-[10px] font-bold">Sống chậm</span>
+            </button>
+        </nav>
+
+        <!-- ========================================================= -->
+        <!-- MODAL 1: DẠY AI HỌC RÁC MỚI                               -->
+        <!-- ========================================================= -->
+        <div id="trainAiModal" class="hidden absolute inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-3">
+            <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-3.5 max-h-[88vh] overflow-y-auto no-scrollbar animate-pop-in">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="text-2xl">🎓</span>
+                        <div>
+                            <h3 class="text-base font-black text-sage-800">Dạy AI Học Rác Trường Học</h3>
+                            <p class="text-[11px] text-gray-500">AI sẽ ghi nhớ đặc trưng ảnh & từ khóa cho các lần quét sau!</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="closeTrainModal()" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold text-sm">✕</button>
+                </div>
+
+                <form id="trainAiForm" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Tên loại rác trong trường *</label>
+                        <input id="trainName" type="text" required placeholder="Vd: Bút xóa kéo hỏng, Vỏ hộp cơm căng-tin..."
+                               class="w-full bg-cream border border-sage-200 rounded-2xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Phân loại Thùng rác *</label>
+                            <select id="trainBin" class="w-full bg-cream border border-sage-200 rounded-2xl px-3 py-2.5 text-xs font-bold text-gray-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <option value="recycle">🔵 Thùng Tái chế</option>
+                                <option value="organic">🟢 Thùng Hữu cơ</option>
+                                <option value="hazard">🔴 Rác Nguy hại</option>
+                                <option value="residual">⚪ Rác Còn lại / Hạn chế</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Nguyên tắc 5R</label>
+                            <select id="trainR5" class="w-full bg-cream border border-sage-200 rounded-2xl px-3 py-2.5 text-xs font-bold text-gray-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <option value="Recycle – Tái chế">Recycle – Tái chế</option>
+                                <option value="Reuse – Tái sử dụng">Reuse – Tái sử dụng</option>
+                                <option value="Reduce – Tiết giảm">Reduce – Tiết giảm</option>
+                                <option value="Refuse – Từ chối">Refuse – Từ chối</option>
+                                <option value="Rot – Ủ hữu cơ">Rot – Ủ hữu cơ</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Cách xử lý chuẩn tại trường học *</label>
+                        <textarea id="trainGuide" rows="2" required placeholder="Vd: Tách riêng nắp nhựa, rửa sạch nếu dính thức ăn rồi bỏ đúng thùng..."
+                                  class="w-full bg-cream border border-sage-200 rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                    </div>
+
+                    <div id="trainVisualNotice" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-2.5 text-[11px] font-semibold text-emerald-800">
+                        ✨ Đã tự động đính kèm vector đặc trưng hình ảnh từ khung quét để AI nhận diện lại mẫu này!
+                    </div>
+
+                    <button type="submit" class="w-full bg-gradient-to-r from-emerald-600 to-sage-700 hover:brightness-110 text-white font-extrabold py-3 rounded-2xl text-sm shadow-md transition">
+                        🧠 Lưu vào Bộ nhớ AI (+15 điểm & Mở khóa điểm danh)
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- MODAL 2: THƯ VIỆN BỘ NHỚ TRÍ TUỆ AI                       -->
+        <!-- ========================================================= -->
+        <div id="aiMemoryModal" class="hidden absolute inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-3">
+            <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-3.5 max-h-[85vh] flex flex-col animate-pop-in">
+                <div class="flex items-center justify-between shrink-0">
+                    <div>
+                        <h3 class="text-base font-black text-sage-800">📚 Bộ Nhớ Trí Tuệ AI Trường Học</h3>
+                        <p class="text-[11px] text-gray-500">Bấm "Thử AI" để kiểm tra ngay khả năng ghi nhớ của AI</p>
+                    </div>
+                    <button type="button" onclick="closeAiMemoryModal()" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold text-sm">✕</button>
+                </div>
+
+                <div id="aiMemoryList" class="overflow-y-auto no-scrollbar space-y-2 flex-1 pr-0.5"></div>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- MODAL 3: TẠO NHÓM CHUỖI XANH KIỂU TIKTOK                  -->
+        <!-- ========================================================= -->
+        <div id="createGroupModal" class="hidden absolute inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-3">
+            <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-3.5 animate-pop-in">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-base font-black text-sage-800">🔥 Tạo Chuỗi Hội Nhóm / Cặp Đôi</h3>
+                        <p class="text-[11px] text-gray-500">Rủ bạn cùng lớp 11B13 giữ lửa xanh mỗi ngày!</p>
+                    </div>
+                    <button type="button" onclick="closeCreateGroupModal()" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold text-sm">✕</button>
+                </div>
+
+                <form id="createGroupForm" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Tên nhóm / cặp đôi *</label>
+                        <input id="newGroupName" type="text" required maxlength="36" placeholder="Vd: Tổ 1 - Biệt Đội Tái Chế 11B13..."
+                               class="w-full bg-cream border border-sage-200 rounded-2xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-flame-500">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Loại chuỗi</label>
+                            <select id="newGroupType" class="w-full bg-cream border border-sage-200 rounded-2xl px-3 py-2.5 text-xs font-bold text-gray-800">
+                                <option value="group">👥 Hội nhóm / Tổ</option>
+                                <option value="duo">🤝 Cặp đôi bạn thân</option>
+                                <option value="class">🏫 Tập thể Lớp</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Số thành viên</label>
+                            <input id="newGroupSize" type="number" min="2" max="50" value="6"
+                                   class="w-full bg-cream border border-sage-200 rounded-2xl px-3 py-2.5 text-xs font-bold text-gray-800">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full bg-gradient-to-r from-flame-500 to-amber-500 hover:brightness-110 text-white font-extrabold py-3 rounded-2xl text-sm shadow-md transition">
+                        🔥 Khởi tạo chuỗi & Nhận mã mời
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- BỘ NÃO JAVASCRIPT SẠCH LỖI: AI TỰ HỌC + CHUỖI TIKTOK + VƯỜN 5R            -->
+    <!-- ========================================================================= -->
+    <script>
+        /* =====================================================================
+           1. TIỆN ÍCH AN TOÀN HTML & HỆ THỐNG ÂM THANH WEB AUDIO API
+           ===================================================================== */
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function playChime(type = 'success') {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioContextClass) return;
+                    audioCtx = new AudioContextClass();
+                }
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'flame') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.14);
+                    osc.frequency.exponentialRampToValueAtTime(1046.5, now + 0.25);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.36);
+                } else if (type === 'scan') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(660, now);
+                    osc.frequency.setValueAtTime(990, now + 0.08);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } else {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(587.33, now);
+                    osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.12);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+                    osc.start(now);
+                    osc.stop(now + 0.22);
+                }
+            } catch (err) {
+                // Trình duyệt có thể hạn chế âm thanh khi chưa có tương tác
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+            showToast(soundEnabled ? '🔊 Đã bật âm thanh phản hồi' : '🔇 Đã tắt âm thanh');
+        }
+
+        let isWideMode = false;
+        function toggleWideMode() {
+            isWideMode = !isWideMode;
+            const shell = document.getElementById('appShell');
+            if (isWideMode) {
+                shell.classList.remove('max-w-md');
+                shell.classList.add('max-w-2xl');
+                showToast('🖥️ Đã mở Chế độ Trình chiếu lớp học (Màn hình rộng)');
+            } else {
+                shell.classList.remove('max-w-2xl');
+                shell.classList.add('max-w-md');
+                showToast('📱 Đã chuyển về Chế độ Điện thoại');
+            }
+        }
+
+        /* =====================================================================
+           2. CƠ SỞ DỮ LIỆU RÁC THẢI TRƯỜNG HỌC & DỮ LIỆU LỚP 11B13
+           ===================================================================== */
+        const BIN_META = {
+            recycle: {
+                label: '🔵 Thùng Xanh Dương – Rác Tái Chế',
+                classes: 'bg-sky-50 text-sky-800 border-sky-200'
+            },
+            organic: {
+                label: '🟢 Thùng Xanh Lá – Rác Hữu Cơ',
+                classes: 'bg-emerald-50 text-emerald-800 border-emerald-200'
+            },
+            hazard: {
+                label: '🔴 Thùng Đỏ/Vàng – Rác Nguy Hại',
+                classes: 'bg-rose-50 text-rose-800 border-rose-200'
+            },
+            residual: {
+                label: '⚪ Thùng Xám – Rác Còn Lại (Cần Hạn Chế)',
+                classes: 'bg-amber-50 text-amber-900 border-amber-200'
+            }
+        };
+
+        const SCHOOL_TRASH_DB = [
+            {
+                id: 'chai_nhua',
+                name: 'Chai nhựa PET / Cốc trà sữa',
+                icon: '🧴',
+                bin: 'recycle',
+                r5: 'Reuse & Recycle',
+                keywords: ['chai', 'nhua', 'pet', 'bottle', 'water bottle', 'cup', 'tra sua', 'ly nhua', 'plastic'],
+                guide: 'Đổ hết nước thừa, tráng nhanh nếu dính đường sữa, bóp dẹp thân chai để giảm thể tích rồi bỏ vào Thùng Tái Chế ở hành lang trường.',
+                tip: '💡 Gợi ý 5R: Mang bình nước cá nhân mỗi ngày giúp giảm trung bình 150 chai nhựa/năm học!',
+                learned: false
+            },
+            {
+                id: 'hop_sua',
+                name: 'Vỏ hộp sữa giấy học đường',
+                icon: '🧃',
+                bin: 'recycle',
+                r5: 'Recycle – Tái chế chuyên biệt',
+                keywords: ['sua', 'hop sua', 'carton', 'milk', 'juice', 'ong hut'],
+                guide: 'Đẩy ống hút vào bên trong hộp, mở 4 tai hộp, ép dẹt gọn gàng rồi gom vào thùng thu hồi vỏ hộp sữa của lớp 11B13.',
+                tip: '💡 Kiến thức hay: Vỏ hộp sữa gồm 75% giấy, 21% nhựa và 4% nhôm nên cần ép dẹt để tái chế thành tấm lợp sinh thái.',
+                learned: false
+            },
+            {
+                id: 'giay_nhap',
+                name: 'Giấy kiểm tra / Giấy nháp / Bìa vở',
+                icon: '📄',
+                bin: 'recycle',
+                r5: 'Reuse & Recycle',
+                keywords: ['giay', 'vo', 'sach', 'paper', 'notebook', 'envelope', 'cardboard', 'bia', 'de cuong'],
+                guide: 'Kiểm tra mặt sau xem còn tận dụng làm giấy nháp được không. Nếu đã kín 2 mặt, gỡ ghim bấm kim loại và xếp phẳng vào góc Kế hoạch nhỏ của lớp.',
+                tip: '🌱 Tác động: Tái chế 1 tập giấy vụn của cả lớp 11B13 có thể cứu sống 1 cây xanh trưởng thành!',
+                learned: false
+            },
+            {
+                id: 'but_bi',
+                name: 'Bút bi hết mực / Bút dạ bảng',
+                icon: '🖊️',
+                bin: 'residual',
+                r5: 'Reduce & Reuse',
+                keywords: ['but', 'pen', 'ballpoint', 'fountain', 'marker', 'viet', 'but chi', 'but bi'],
+                guide: 'Ưu tiên giữ lại vỏ bút và chỉ mua ruột bút mới để thay thế! Nếu vỏ bút đã gãy vỡ, gom vào thùng rác còn lại, không vứt lẫn giấy vụn.',
+                tip: '💡 Thói quen thông minh: Thay ruột bút thay vì mua bút mới giúp giảm 70% lượng nhựa văn phòng phẩm.',
+                learned: false
+            },
+            {
+                id: 'hop_xop',
+                name: 'Hộp xốp / Túi ni-lông căng-tin',
+                icon: '🥡',
+                bin: 'residual',
+                r5: 'Refuse – Từ chối tối đa',
+                keywords: ['xop', 'hop xop', 'nilon', 'ni long', 'tui bong', 'styrofoam', 'plastic bag', 'cang tin', 'banh mi'],
+                guide: 'Gạt sạch thức ăn thừa sang thùng hữu cơ trước! Hộp xốp dính dầu mỡ rất khó tái chế nên phải bỏ vào Thùng Rác Còn Lại (Xám).',
+                tip: '⚠️ Cảnh báo sức khỏe: Hộp xốp đựng đồ ăn nóng có thể thôi nhiễm chất độc hại. Hãy mang hộp cá nhân khi mua đồ ăn sáng!',
+                learned: false
+            },
+            {
+                id: 'pin_casio',
+                name: 'Pin máy tính Casio / Pin đồng hồ lớp',
+                icon: '🔋',
+                bin: 'hazard',
+                r5: 'Xử lý Nguy hại an toàn',
+                keywords: ['pin', 'battery', 'casio', 'acquy', 'cell', 'bong den'],
+                guide: 'TUYỆT ĐỐI không bỏ vào thùng rác lớp học! Dán băng keo vào 2 cực pin (chống chập) và bỏ vào hộp "Thu gom Pin cũ" tại phòng Đoàn trường.',
+                tip: '☢️ Nguy cơ: Chỉ 1 viên pin tiểu vứt bừa bãi có thể làm ô nhiễm tới 500 lít nước ngầm trong 50 năm.',
+                learned: false
+            },
+            {
+                id: 'vo_trai_cay',
+                name: 'Vỏ trái cây / Lá cây / Thức ăn thừa',
+                icon: '🍌',
+                bin: 'organic',
+                r5: 'Rot – Ủ phân hữu cơ',
+                keywords: ['chuoi', 'cam', 'tao', 'banana', 'orange', 'apple', 'la cay', 'thuc an', 'com', 'trai cay', 'vo trung', 'ba tra'],
+                guide: 'Tách sạch túi ni-lông hoặc tăm tre nếu có, sau đó bỏ vào Thùng Rác Hữu Cơ (Xanh lá) hoặc hố ủ phân vi sinh tại vườn thực nghiệm của trường.',
+                tip: '🌿 Tuần hoàn tự nhiên: Rác hữu cơ ủ đúng cách sẽ biến thành phân bón giàu dinh dưỡng cho bồn hoa sân trường.',
+                learned: false
+            },
+            {
+                id: 'khau_trang',
+                name: 'Khẩu trang y tế / Khăn giấy bẩn',
+                icon: '😷',
+                bin: 'residual',
+                r5: 'Xử lý vệ sinh an toàn',
+                keywords: ['khau trang', 'mask', 'khan giay', 'tissue', 'giay an', 'y te'],
+                guide: 'Gập mặt trong khẩu trang lại, quấn gọn bằng dây đeo để tránh phát tán vi khuẩn và bỏ vào thùng rác có nắp đậy (Thùng Xám).',
+                tip: '💡 Mẹo 5R: Có thể dùng khẩu trang vải giặt được khi đi học hằng ngày để giảm rác nhựa vi mô.',
+                learned: false
+            },
+            {
+                id: 'vo_banh_keo',
+                name: 'Vỏ gói bim bim / Bao bì bánh kẹo',
+                icon: '🍬',
+                bin: 'residual',
+                r5: 'Reduce & Eco-brick',
+                keywords: ['banh', 'keo', 'bim bim', 'snack', 'packet', 'vo goi', 'mi tom'],
+                guide: 'Vỏ bánh kẹo tráng màng nhôm nhiều lớp không thể tái chế thông thường. Hãy lau khô nhét làm "Gạch sinh thái (Eco-brick)" hoặc bỏ Thùng Xám.',
+                tip: '🧱 Sáng tạo lớp học: Một chai nhựa nhồi đầy vỏ bánh kẹo khô có thể làm gạch sinh thái xếp bồn hoa!',
+                learned: false
+            }
+        ];
+
+        const DEFAULT_ACTIONS = [
+            { id: 'r1', tag: 'Refuse', title: 'Từ chối túi ni-lông & ống hút nhựa ở căng-tin', points: 15, plastic: 2, co2: 45, done: false },
+            { id: 'r2', tag: 'Reduce', title: 'Mang bình nước cá nhân đến trường cả ngày', points: 15, plastic: 2, co2: 60, done: false },
+            { id: 'r3', tag: 'Reuse', title: 'Tận dụng giấy nháp 2 mặt & thay ruột bút bi', points: 15, plastic: 1, co2: 40, done: false },
+            { id: 'r4', tag: 'Recycle', title: 'Ép dẹt vỏ hộp sữa & phân loại đúng thùng xanh dương', points: 15, plastic: 2, co2: 55, done: false },
+            { id: 'r5', tag: 'Rot', title: 'Bỏ vỏ trái cây, lá rụng đúng thùng hữu cơ sân trường', points: 15, plastic: 0, co2: 35, done: false }
+        ];
+
+        const DEFAULT_GROUPS = [
+            {
+                id: 'g_class_11b13',
+                name: 'Lớp 11B13 – Chiến Binh Xanh',
+                type: 'class',
+                code: 'RX-11B13',
+                streak: 14,
+                membersTotal: 38,
+                membersLit: 34,
+                litByMeToday: false,
+                aiTrained: 18,
+                pendingFriends: ['Minh Quân', 'Bảo Trâm', 'Gia Huy'],
+                nudgedFriends: []
+            },
+            {
+                id: 'g_squad_to2',
+                name: 'Tổ 2 – Biệt Đội Dạy AI 11B13',
+                type: 'group',
+                code: 'RX-TO2',
+                streak: 9,
+                membersTotal: 9,
+                membersLit: 8,
+                litByMeToday: false,
+                aiTrained: 11,
+                pendingFriends: ['Tuấn Kiệt'],
+                nudgedFriends: []
+            },
+            {
+                id: 'g_duo_minhanh',
+                name: 'Bạn & Minh Anh (Cặp Đôi 11B13)',
+                type: 'duo',
+                code: 'RX-DUO9',
+                streak: 7,
+                membersTotal: 2,
+                membersLit: 1,
+                litByMeToday: false,
+                aiTrained: 6,
+                pendingFriends: [],
+                nudgedFriends: []
+            }
+        ];
+
+        const DEFAULT_FEED = [
+            {
+                id: 'f1',
+                user: 'Minh Anh • 11B13',
+                avatar: '🌸',
+                time: '3 phút trước',
+                streakBadge: '🔥 14 ngày',
+                text: 'Vừa quét & dạy AI nhận diện mẫu "Cốc giấy tráng nhựa căng-tin" vào thùng Rác còn lại!',
+                tag: '🧠 AI +1 mẫu mới',
+                fires: 12,
+                firedByMe: false
+            },
+            {
+                id: 'f2',
+                user: 'Tổ 2 – Lớp 11B13',
+                avatar: '⚡',
+                time: '18 phút trước',
+                streakBadge: '🔥 9 ngày nhóm',
+                text: 'Cả tổ đã ép dẹt 16 vỏ hộp sữa giờ ra chơi và thắp sáng lửa chuỗi nhóm hôm nay!',
+                tag: '♻️ 16 vỏ hộp sữa',
+                fires: 19,
+                firedByMe: true
+            },
+            {
+                id: 'f3',
+                user: 'Hoàng Nam • 11B12',
+                avatar: '🌿',
+                time: '45 phút trước',
+                streakBadge: '🔥 11 ngày',
+                text: 'Thu gom 4 viên pin Casio hỏng bỏ vào hộp pin cũ ở phòng Đoàn. Giữ vững chuỗi xanh!',
+                tag: '🔋 Rác nguy hại',
+                fires: 9,
+                firedByMe: false
+            }
+        ];
+
+        const SCHOOL_LEADERBOARD = [
+            { rank: 1, name: 'Lớp 11B13 – Chiến Binh Xanh', streak: 14, aiSamples: 18, isMine: true },
+            { rank: 2, name: 'Lớp 11B12 – Sống Xanh Thực Chất', streak: 12, aiSamples: 15, isMine: false },
+            { rank: 3, name: 'Lớp 11B10 – Biệt Đội Zero-Waste', streak: 10, aiSamples: 12, isMine: false },
+            { rank: 4, name: 'Lớp 12A1 – Hạt Mầm Xanh', streak: 8, aiSamples: 9, isMine: false }
+        ];
+
+        const ENERGY_ITEMS = [
+            { id: 'e1', title: 'Tắt đèn & quạt khi cả lớp 11B13 ra chơi / học thể dục', kwh: 14, co2: 9.8, active: true },
+            { id: 'e2', title: 'Tắt máy chiếu / TV lớp học ngay sau khi kết thúc tiết', kwh: 11, co2: 7.7, active: true },
+            { id: 'e3', title: 'Rút phích sạc điện thoại, laptop khi đã đầy pin', kwh: 4, co2: 2.8, active: false },
+            { id: 'e4', title: 'Bật điều hòa từ 26°C trở lên kết hợp quạt gió', kwh: 22, co2: 15.6, active: false }
+        ];
+
+        const QUIZ_DATA = [
+            {
+                q: 'Thấy xu hướng sống xanh nổi tiếng trên mạng, bạn A mua liền 6 chiếc túi vải canvas mẫu mới mỗi tháng dù ở nhà đã có rất nhiều túi.',
+                answer: 'fake',
+                explain: 'Đây là biểu hiện của "Xanh giả tạo" và tiêu dùng quá độ. Một chiếc túi vải cần được tái sử dụng hàng trăm lần mới thật sự thân thiện hơn túi nhựa.'
+            },
+            {
+                q: 'Bạn B tận dụng chiếc áo phông cũ đã chật để tự cắt thành túi đựng đồ đi học và kiên trì dùng suốt cả năm học.',
+                answer: 'real',
+                explain: 'Chính xác! Đây là tinh thần "Tiêu dùng thông thái" và "Sống xanh từ Tâm" – tận dụng tối đa vòng đời vật dụng sẵn có.'
+            },
+            {
+                q: 'Một nhãn hàng in đầy hình lá xanh và chữ "Eco" lên bao bì, nhưng bên trong mỗi chiếc bánh nhỏ lại bọc tới 2 lớp túi ni-lông khó phân hủy.',
+                answer: 'fake',
+                explain: 'Đây là chiêu trò "tẩy xanh" (Greenwashing) – mượn danh nghĩa môi trường làm hình thức tiếp thị hời hợt.'
+            },
+            {
+                q: 'Cả lớp 11B13 cùng giữ chuỗi sống xanh bằng cách quét rác và dạy AI học các loại rác mới ở trường để các bạn khóa dưới dùng tốt hơn.',
+                answer: 'real',
+                explain: 'Tuyệt vời! Sống xanh kết hợp công nghệ và lan tỏa cộng đồng là hướng đi thiết thực, bền vững nhất.'
+            }
+        ];
+
+        const QUOTES = [
+            { text: '"Thiên nhiên có đủ cho nhu cầu của mọi người, nhưng không bao giờ đủ cho lòng tham của một cá nhân."', author: '— Mahatma Gandhi' },
+            { text: '"Xanh không là trào lưu – Xanh là tương lai!"', author: '— Thông điệp Lối sống xanh Lớp 11B13' },
+            { text: '"Chúng ta không thừa hưởng Trái Đất từ tổ tiên; chúng ta đang mượn nó từ chính con cháu mình."', author: '— Ngạn ngữ bản địa châu Mỹ' },
+            { text: '"Một hành động nhỏ được lặp lại thành chuỗi mỗi ngày sẽ tạo nên kỳ tích lớn cho Trái Đất."', author: '— RHY XANH 2.0' }
+        ];
+
+        /* =====================================================================
+           3. QUẢN LÝ TRẠNG THÁI ỨNG DỤNG (LOCALSTORAGE SẠCH & AN TOÀN)
+           ===================================================================== */
+        const STORAGE_KEY = 'rhy_xanh_11b13_v3_clean';
+
+        let appState = {
+            actions: JSON.parse(JSON.stringify(DEFAULT_ACTIONS)),
+            bonusPoints: 0,
+            pledge: '',
+            streak: {
+                count: 0,
+                best: 0,
+                litToday: false,
+                freezes: 1,
+                today5R: false,
+                todayScan: false,
+                weekDays: [false, false, false, false, false, false, false]
+            },
+            groups: JSON.parse(JSON.stringify(DEFAULT_GROUPS)),
+            feed: JSON.parse(JSON.stringify(DEFAULT_FEED)),
+            aiBrain: {
+                totalScans: 42,
+                correctCount: 39,
+                learnedItems: [
+                    {
+                        id: 'learned_init_1',
+                        name: 'Cốc giấy tráng nhựa căng-tin',
+                        icon: '🥤',
+                        bin: 'residual',
+                        r5: 'Refuse – Từ chối',
+                        keywords: ['coc giay', 'ly giay', 'trang nhua', 'cang tin'],
+                        guide: 'Cốc giấy dùng một lần có lớp màng nhựa PE chống thấm bên trong nên không tái chế cùng giấy vụn được. Đổ sạch nước rồi bỏ Thùng Xám, ưu tiên mang bình cá nhân.',
+                        tip: '🧠 Mẫu được học từ bạn Minh Anh (11B13) giúp AI trường học tránh nhầm với giấy tái chế!',
+                        colorVec: null,
+                        learned: true,
+                        taughtBy: 'Minh Anh (11B13)'
+                    }
+                ]
+            }
+        };
+
+        // Biến phiên làm việc tạm thời
+        let mobileNetModel = null;
+        let mobileNetLoading = false;
+        let liveMediaStream = null;
+        let lastCapturedColorVec = null;
+        let lastScanResult = null;
+        let scanFeedbackGiven = false;
+        let currentQuizIndex = 0;
+        let quizAnswered = false;
+        let currentQuoteIndex = 0;
+        let breathInterval = null;
+        let breathSeconds = 60;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.streak && parsed.aiBrain && Array.isArray(parsed.actions)) {
+                        appState = parsed;
+                    }
+                }
+            } catch (err) {
+                console.warn('Khởi tạo trạng thái mặc định:', err);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (err) {
+                console.warn('Không thể ghi vào bộ nhớ trình duyệt:', err);
+            }
+        }
+
+        /* =====================================================================
+           4. THÔNG BÁO TOAST & ĐIỀU HƯỚNG TAB
+           ===================================================================== */
+        let toastTimer = null;
+        function showToast(msg) {
+            const container = document.getElementById('toastContainer');
+            const msgEl = document.getElementById('toastMessage');
+            if (!container || !msgEl) return;
+            msgEl.textContent = msg;
+            container.classList.remove('opacity-0', '-translate-y-4');
+            container.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                container.classList.add('opacity-0', '-translate-y-4');
+                container.classList.remove('opacity-100', 'translate-y-0');
+            }, 2600);
+        }
+
+        function switchTab(tabName) {
+            if (tabName !== 'scan' && liveMediaStream) {
+                stopLiveCamera();
+            }
+
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            const activeSection = document.getElementById('tab-' + tabName);
+            if (activeSection) activeSection.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isTarget = btn.getAttribute('data-tab') === tabName;
+                if (isTarget) {
+                    btn.classList.add('text-sage-700', 'bg-sage-50');
+                    btn.classList.remove('text-gray-400');
+                } else {
+                    btn.classList.remove('text-sage-700', 'bg-sage-50');
+                    btn.classList.add('text-gray-400');
+                }
+            });
+
+            const centerCircle = document.getElementById('centerScanCircle');
+            if (centerCircle) {
+                if (tabName === 'scan') {
+                    centerCircle.classList.add('ring-4', 'ring-emerald-300');
+                } else {
+                    centerCircle.classList.remove('ring-4', 'ring-emerald-300');
+                }
+            }
+        }
+
+        function switchStreakSubTab(sub) {
+            ['personal', 'groups', 'feed'].forEach(key => {
+                const el = document.getElementById('streak-sub-' + key);
+                if (el) el.classList.toggle('hidden', key !== sub);
+            });
+            document.querySelectorAll('.streak-sub-btn').forEach(btn => {
+                const isTarget = btn.getAttribute('data-sub') === sub;
+                btn.className = isTarget
+                    ? 'streak-sub-btn py-2 rounded-xl text-xs font-extrabold bg-flame-500 text-white shadow-sm transition'
+                    : 'streak-sub-btn py-2 rounded-xl text-xs font-bold text-gray-500 hover:bg-cream transition';
+            });
+        }
+
+        /* =====================================================================
+           5. LOGIC VƯỜN CÂY 5R & TỔNG HỢP ĐIỂM SỐ
+           ===================================================================== */
+        function getTotalPoints() {
+            const actionPoints = appState.actions.filter(a => a.done).reduce((sum, a) => sum + a.points, 0);
+            return actionPoints + appState.bonusPoints;
+        }
+
+        function getAiLevel() {
+            const score = appState.aiBrain.totalScans + appState.aiBrain.learnedItems.length * 10;
+            if (score >= 120) return 5;
+            if (score >= 90) return 4;
+            if (score >= 65) return 3;
+            if (score >= 40) return 2;
+            return 1;
+        }
+
+        function getPlantSVG(points) {
+            if (points < 25) {
+                return `<svg viewBox="0 0 120 120" class="w-28 h-28">
+                    <ellipse cx="60" cy="98" rx="34" ry="10" fill="#A68A64"/>
+                    <path d="M60 95 Q60 78 60 72" stroke="#4A8B5C" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M60 76 C50 68 45 72 48 80 C52 84 58 82 60 76Z" fill="#6BBF59"/>
+                    <path d="M60 73 C70 65 75 69 72 77 C68 81 62 79 60 73Z" fill="#4A8B5C"/>
+                </svg>`;
+            } else if (points < 60) {
+                return `<svg viewBox="0 0 120 120" class="w-28 h-28">
+                    <ellipse cx="60" cy="98" rx="36" ry="10" fill="#8C6D46"/>
+                    <path d="M60 95 Q58 68 60 48" stroke="#357347" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+                    <path d="M59 72 C36 60 32 76 48 84 C54 87 58 80 59 72Z" fill="#6BBF59"/>
+                    <path d="M60 64 C84 52 88 68 72 76 C66 79 61 72 60 64Z" fill="#4A8B5C"/>
+                    <path d="M60 50 C48 30 68 24 72 38 C74 45 66 50 60 50Z" fill="#7ED957"/>
+                </svg>`;
+            } else if (points < 100) {
+                return `<svg viewBox="0 0 120 120" class="w-28 h-28">
+                    <ellipse cx="60" cy="100" rx="38" ry="10" fill="#8C6D46"/>
+                    <path d="M60 98 L60 54" stroke="#6E4F32" stroke-width="8" stroke-linecap="round"/>
+                    <circle cx="60" cy="46" r="24" fill="#4A8B5C"/>
+                    <circle cx="42" cy="56" r="17" fill="#6BBF59"/>
+                    <circle cx="78" cy="56" r="17" fill="#357347"/>
+                    <circle cx="60" cy="30" r="15" fill="#7ED957"/>
+                </svg>`;
+            }
+            return `<svg viewBox="0 0 120 120" class="w-28 h-28">
+                <ellipse cx="60" cy="102" rx="40" ry="10" fill="#8C6D46"/>
+                <path d="M60 100 L60 52" stroke="#6E4F32" stroke-width="10" stroke-linecap="round"/>
+                <path d="M60 72 L44 58 M60 68 L76 55" stroke="#6E4F32" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="60" cy="44" r="27" fill="#357347"/>
+                <circle cx="38" cy="54" r="19" fill="#4A8B5C"/>
+                <circle cx="82" cy="54" r="19" fill="#4A8B5C"/>
+                <circle cx="60" cy="26" r="18" fill="#6BBF59"/>
+                <circle cx="46" cy="42" r="4.5" fill="#FDE047"/>
+                <circle cx="73" cy="36" r="4.5" fill="#FDE047"/>
+                <circle cx="62" cy="55" r="4" fill="#FCA5A5"/>
+            </svg>`;
+        }
+
+        function getStageName(points) {
+            if (points < 25) return 'Hạt mầm ý thức';
+            if (points < 60) return 'Chồi non 5R';
+            if (points < 100) return 'Cây xanh vững chãi';
+            return 'Cổ thụ Rhy Xanh ✨';
+        }
+
+        function renderHome(triggerPop = false) {
+            const doneActions = appState.actions.filter(a => a.done);
+            const totalPoints = getTotalPoints();
+            const totalPlastic = doneActions.reduce((sum, a) => sum + a.plastic, 0);
+            const totalCo2 = doneActions.reduce((sum, a) => sum + a.co2, 0);
+
+            document.getElementById('headerPoints').textContent = `${totalPoints}đ`;
+            document.getElementById('headerStreakNum').textContent = appState.streak.count;
+
+            const headerFlame = document.getElementById('headerFlameIcon');
+            headerFlame.className = appState.streak.count > 0
+                ? 'text-sm leading-none animate-flame'
+                : 'text-sm leading-none grayscale opacity-50';
+
+            const bannerFlame = document.getElementById('homeBannerFlame');
+            bannerFlame.className = appState.streak.count > 0
+                ? 'w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-3xl animate-flame shrink-0'
+                : 'w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-3xl opacity-75 shrink-0';
+
+            document.getElementById('navStreakDot').classList.toggle('hidden', appState.streak.litToday);
+
+            document.getElementById('homeStreakTitle').textContent = appState.streak.count > 0
+                ? `Chuỗi ${appState.streak.count} ngày liên tiếp`
+                : 'Chuỗi 0 ngày • Chưa thắp lửa';
+
+            const statusPill = document.getElementById('homeStreakStatusPill');
+            if (appState.streak.litToday) {
+                statusPill.textContent = '✓ Đã điểm danh';
+                statusPill.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-400/30 text-emerald-50';
+            } else if (hasMetDailyCondition()) {
+                statusPill.textContent = '✨ Đủ ĐK điểm danh!';
+                statusPill.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-yellow-300 text-amber-950 animate-pulse';
+            } else {
+                statusPill.textContent = '🔒 Cần 1 việc xanh';
+                statusPill.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/25 text-white';
+            }
+
+            if (appState.groups[0]) {
+                document.getElementById('homeClassStreak').textContent = `${appState.groups[0].streak} ngày`;
+            }
+
+            document.getElementById('plantStageName').textContent = getStageName(totalPoints);
+            document.getElementById('plasticSaved').textContent = `${totalPlastic} túi nhựa`;
+            document.getElementById('homeAiSamples').textContent = `${appState.aiBrain.learnedItems.length} mẫu`;
+            document.getElementById('statDone').textContent = `${doneActions.length}/${appState.actions.length}`;
+            document.getElementById('statCo2').textContent = `${totalCo2}g`;
+            document.getElementById('statAiLv').textContent = `Lv.${getAiLevel()}`;
+
+            const pct = Math.min(100, totalPoints);
+            document.getElementById('progressBar').style.width = `${pct}%`;
+            document.getElementById('progressText').textContent = `${totalPoints} / 100 điểm`;
+
+            const plantEl = document.getElementById('plantVisual');
+            plantEl.innerHTML = getPlantSVG(totalPoints);
+            if (triggerPop) {
+                plantEl.classList.remove('animate-plant-pop');
+                void plantEl.offsetWidth;
+                plantEl.classList.add('animate-plant-pop');
+            }
+
+            // Vẽ danh sách 5R
+            const listEl = document.getElementById('checklistContainer');
+            listEl.innerHTML = '';
+            appState.actions.forEach(item => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.addEventListener('click', () => toggleAction(item.id));
+                btn.className = `w-full text-left p-3 rounded-2xl border transition flex items-center gap-3 active:scale-[0.99] ${
+                    item.done ? 'bg-sage-50 border-sage-200' : 'bg-white border-gray-100 hover:border-sage-200 shadow-sm'
+                }`;
+                btn.innerHTML = `
+                    <div class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 transition ${
+                        item.done ? 'bg-sage-600 text-white' : 'border-2 border-sage-300 bg-white'
+                    }">
+                        ${item.done ? '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md ${
+                            item.done ? 'bg-sage-200 text-sage-800' : 'bg-cream text-sage-700'
+                        }">${escapeHtml(item.tag)}</span>
+                        <p class="text-xs sm:text-sm font-semibold mt-0.5 leading-snug ${item.done ? 'line-through text-gray-400' : 'text-gray-800'}">${escapeHtml(item.title)}</p>
+                    </div>
+                    <span class="text-xs font-extrabold text-sage-600 shrink-0">+${item.points}</span>
+                `;
+                listEl.appendChild(btn);
+            });
+
+            // Hiển thị cam kết ở tab Sống chậm
+            const pledgeBox = document.getElementById('savedPledgeBox');
+            if (appState.pledge) {
+                pledgeBox.textContent = `✨ Cam kết đang thực hiện: "${appState.pledge}"`;
+                pledgeBox.classList.remove('hidden');
+            } else {
+                pledgeBox.classList.add('hidden');
+            }
+        }
+
+        function toggleAction(id) {
+            const target = appState.actions.find(a => a.id === id);
+            if (!target) return;
+            target.done = !target.done;
+            const anyDone = appState.actions.some(a => a.done);
+
+            if (target.done) {
+                const justUnlocked = markDailyConditionMet('5r');
+                playChime(justUnlocked ? 'flame' : 'success');
+                if (justUnlocked) {
+                    showToast(`✨ +${target.points}đ & Đã mở khóa điểm danh! Vào tab Chuỗi 🔥 để thắp lửa ngày 1 nhé.`);
+                } else {
+                    showToast(`🌱 Tuyệt vời! +${target.points} điểm xanh.`);
+                }
+            } else {
+                appState.streak.today5R = anyDone;
+            }
+
+            saveState();
+            renderHome(true);
+            renderStreaks();
+        }
+
+        function requestResetProgress() {
+            document.getElementById('resetConfirmBox').classList.remove('hidden');
+        }
+        function cancelReset() {
+            document.getElementById('resetConfirmBox').classList.add('hidden');
+        }
+        function confirmReset() {
+            appState.actions = JSON.parse(JSON.stringify(DEFAULT_ACTIONS));
+            appState.streak.today5R = false;
+            saveState();
+            cancelReset();
+            renderHome(true);
+            renderStreaks();
+            showToast('Đã làm mới danh sách 5R hôm nay!');
+        }
+
+        /* =====================================================================
+           6. HỆ THỐNG CHUỖI KIỂU TIKTOK (ĐIỂM DANH CÓ ĐIỀU KIỆN & HỘI NHÓM)
+           ===================================================================== */
+        function hasMetDailyCondition() {
+            return Boolean(appState.streak.today5R || appState.streak.todayScan);
+        }
+
+        function markDailyConditionMet(type) {
+            const wasMet = hasMetDailyCondition();
+            if (type === '5r') appState.streak.today5R = true;
+            if (type === 'scan') appState.streak.todayScan = true;
+            return !wasMet && !appState.streak.litToday;
+        }
+
+        function ignitePersonalStreakManual() {
+            if (appState.streak.litToday) {
+                showToast(`🔥 Hôm nay bạn đã điểm danh chuỗi ${appState.streak.count} ngày rồi!`);
+                return;
+            }
+            if (!hasMetDailyCondition()) {
+                showToast('🔒 Chưa đủ điều kiện! Hãy làm 1 thử thách 5R hoặc Quét/Dạy AI 1 mẫu rác trước nhé.');
+                return;
+            }
+
+            appState.streak.litToday = true;
+            appState.streak.count += 1;
+            if (appState.streak.count > appState.streak.best) {
+                appState.streak.best = appState.streak.count;
+            }
+            const firstUnlit = appState.streak.weekDays.findIndex(d => !d);
+            if (firstUnlit !== -1) appState.streak.weekDays[firstUnlit] = true;
+            appState.bonusPoints += 5;
+
+            appState.feed.unshift({
+                id: 'f_checkin_' + Date.now(),
+                user: 'Bạn • 11B13',
+                avatar: '🔥',
+                time: 'Vừa xong',
+                streakBadge: `🔥 ${appState.streak.count} ngày`,
+                text: `Đã hoàn thành nhiệm vụ xanh và điểm danh thắp lửa chuỗi cá nhân ngày thứ ${appState.streak.count}!`,
+                tag: '✓ Điểm danh hợp lệ',
+                fires: 1,
+                firedByMe: true
+            });
+
+            playChime('flame');
+            saveState();
+            renderHome(true);
+            renderStreaks();
+            showToast(`🔥 BÙNG LỬA! Điểm danh thành công ngày ${appState.streak.count} (+5đ thưởng chuỗi)!`);
+        }
+
+        function buyStreakFreeze() {
+            const pts = getTotalPoints();
+            if (pts < 25) {
+                showToast('Bạn cần ít nhất 25 điểm xanh để đổi Khiên bảo vệ chuỗi ❄️');
+                return;
+            }
+            appState.bonusPoints -= 25;
+            appState.streak.freezes += 1;
+            playChime('success');
+            saveState();
+            renderHome();
+            renderStreaks();
+            showToast('❄️ Đã đổi thành công +1 Khiên bảo vệ chuỗi!');
+        }
+
+        function lightGroupStreak(groupId) {
+            const g = appState.groups.find(item => item.id === groupId);
+            if (!g) return;
+            if (g.litByMeToday) {
+                showToast(`🔥 Bạn đã tiếp lửa cho "${g.name}" hôm nay rồi!`);
+                return;
+            }
+            if (!hasMetDailyCondition()) {
+                showToast('🔒 Bạn cần làm 1 thử thách 5R hoặc Quét rác AI trước khi tiếp lửa cho hội nhóm!');
+                return;
+            }
+
+            g.litByMeToday = true;
+            g.membersLit = Math.min(g.membersTotal, g.membersLit + 1);
+            g.streak += 1;
+            appState.bonusPoints += 10;
+
+            playChime('flame');
+
+            appState.feed.unshift({
+                id: 'f_grp_' + Date.now(),
+                user: 'Bạn • Lớp 11B13',
+                avatar: '🔥',
+                time: 'Vừa xong',
+                streakBadge: `🔥 ${g.streak} ngày nhóm`,
+                text: `Vừa thắp sáng lửa chuỗi cho nhóm "${g.name}" (${g.membersLit}/${g.membersTotal} bạn đã điểm danh)!`,
+                tag: '👥 Tiếp lửa nhóm',
+                fires: 1,
+                firedByMe: true
+            });
+
+            saveState();
+            renderHome(true);
+            renderStreaks();
+            showToast(`🔥 Tuyệt đỉnh! Chuỗi "${g.name}" đã đạt ${g.streak} ngày (+10đ)!`);
+        }
+
+        function nudgeFriend(groupId, friendName) {
+            const g = appState.groups.find(item => item.id === groupId);
+            if (!g) return;
+            if (!g.nudgedFriends) g.nudgedFriends = [];
+            if (g.nudgedFriends.includes(friendName)) {
+                showToast(`👋 Bạn đã vẫy tay nhắc ${friendName} hôm nay rồi!`);
+                return;
+            }
+            g.nudgedFriends.push(friendName);
+            playChime('success');
+            saveState();
+            renderStreaks();
+            showToast(`👋 Đã vẫy tay nhắc ${friendName}: "Vào RHY XANH giữ chuỗi lớp 11B13 nhé!"`);
+        }
+
+        function copyGroupInvite(code, name) {
+            const text = `🔥 Tham gia chuỗi sống xanh "${name}" trên app RHY XANH cùng lớp 11B13 nhé! Mã nhóm: ${code}`;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                playChime('success');
+                showToast(`📋 Đã chép mã mời nhóm ${code}!`);
+            } catch (e) {
+                showToast(`Mã mời nhóm của bạn là: ${code}`);
+            }
+            document.body.removeChild(ta);
+        }
+
+        function toggleFeedFire(feedId) {
+            const post = appState.feed.find(f => f.id === feedId);
+            if (!post) return;
+            post.firedByMe = !post.firedByMe;
+            post.fires += post.firedByMe ? 1 : -1;
+            if (post.firedByMe) playChime('success');
+            saveState();
+            renderStreaks();
+        }
+
+        function openCreateGroupModal() {
+            document.getElementById('createGroupModal').classList.remove('hidden');
+        }
+        function closeCreateGroupModal() {
+            document.getElementById('createGroupModal').classList.add('hidden');
+        }
+
+        function renderStreaks() {
+            const st = appState.streak;
+            const condMet = hasMetDailyCondition();
+
+            document.getElementById('personalStreakBig').textContent = st.count;
+            document.getElementById('personalStreakBest').textContent = `${st.best} ngày`;
+            document.getElementById('streakFreezeCount').textContent = st.freezes;
+
+            const tierBadge = document.getElementById('streakTierBadge');
+            const bigFlame = document.getElementById('bigFlameEmoji');
+            if (st.count === 0) {
+                tierBadge.textContent = '🌱 Khởi đầu chuỗi 0 ngày';
+                tierBadge.className = 'px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-gray-200 text-[11px] font-extrabold';
+                bigFlame.textContent = '🔥';
+                bigFlame.className = 'text-6xl inline-block grayscale opacity-45 transition-all';
+            } else if (st.count >= 14) {
+                tierBadge.textContent = '💚 Lửa Huyền Thoại';
+                tierBadge.className = 'px-2.5 py-1 rounded-full bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-[11px] font-extrabold';
+                bigFlame.textContent = '💚';
+                bigFlame.className = 'text-6xl inline-block animate-flame transition-all';
+            } else if (st.count >= 7) {
+                tierBadge.textContent = '💜 Siêu Lửa Tím';
+                tierBadge.className = 'px-2.5 py-1 rounded-full bg-purple-500/25 border border-purple-400/40 text-purple-200 text-[11px] font-extrabold';
+                bigFlame.textContent = '🔥';
+                bigFlame.className = 'text-6xl inline-block animate-flame transition-all';
+            } else {
+                tierBadge.textContent = '🔥 Lửa Đang Bùng Cháy';
+                tierBadge.className = 'px-2.5 py-1 rounded-full bg-flame-500/25 border border-flame-400/40 text-orange-200 text-[11px] font-extrabold';
+                bigFlame.textContent = '🔥';
+                bigFlame.className = 'text-6xl inline-block animate-flame transition-all';
+            }
+
+            // Cập nhật bảng điều kiện điểm danh ngày
+            const condStatusTag = document.getElementById('conditionStatusTag');
+            const cond5RText = document.getElementById('cond5RText');
+            const cond5RBadge = document.getElementById('cond5RBadge');
+            const condScanText = document.getElementById('condScanText');
+            const condScanBadge = document.getElementById('condScanBadge');
+
+            if (st.today5R) {
+                cond5RText.textContent = '✓ Hoàn thành ít nhất 1 thử thách 5R';
+                cond5RText.className = 'text-emerald-300 font-bold';
+                cond5RBadge.textContent = 'Đã đạt ✓';
+                cond5RBadge.className = 'text-[10px] font-extrabold text-emerald-300 shrink-0';
+            } else {
+                cond5RText.textContent = '○ Hoàn thành ít nhất 1 thử thách 5R';
+                cond5RText.className = 'text-gray-200 font-medium';
+                cond5RBadge.textContent = 'Làm ngay ›';
+                cond5RBadge.className = 'text-[10px] font-bold text-amber-300 shrink-0';
+            }
+
+            if (st.todayScan) {
+                condScanText.textContent = '✓ Quét rác AI xác nhận đúng hoặc Dạy AI';
+                condScanText.className = 'text-emerald-300 font-bold';
+                condScanBadge.textContent = 'Đã đạt ✓';
+                condScanBadge.className = 'text-[10px] font-extrabold text-emerald-300 shrink-0';
+            } else {
+                condScanText.textContent = '○ Quét rác AI xác nhận đúng hoặc Dạy AI';
+                condScanText.className = 'text-gray-200 font-medium';
+                condScanBadge.textContent = 'Quét AI ›';
+                condScanBadge.className = 'text-[10px] font-bold text-emerald-300 shrink-0';
+            }
+
+            if (st.litToday) {
+                condStatusTag.textContent = 'Đã điểm danh ✓';
+                condStatusTag.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/30 text-emerald-200 shrink-0';
+            } else if (condMet) {
+                condStatusTag.textContent = '1/1 Đủ ĐK ✨';
+                condStatusTag.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400 text-amber-950 shrink-0';
+            } else {
+                condStatusTag.textContent = '0/1 Chưa đạt';
+                condStatusTag.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/15 text-gray-200 shrink-0';
+            }
+
+            const igniteBtn = document.getElementById('ignitePersonalBtn');
+            if (st.litToday) {
+                igniteBtn.textContent = '✓ Hôm nay đã điểm danh!';
+                igniteBtn.className = 'bg-emerald-500/30 border border-emerald-400/50 text-emerald-100 font-extrabold py-3 px-3 rounded-2xl text-xs transition';
+            } else if (condMet) {
+                igniteBtn.textContent = '🔥 Điểm danh thắp lửa ngay!';
+                igniteBtn.className = 'bg-gradient-to-r from-flame-500 to-amber-500 hover:brightness-110 active:scale-95 text-white font-extrabold py-3 px-3 rounded-2xl text-xs shadow-lg animate-pulse transition';
+            } else {
+                igniteBtn.textContent = '🔒 Chưa đủ ĐK điểm danh';
+                igniteBtn.className = 'bg-white/10 border border-white/20 text-gray-300 font-extrabold py-3 px-3 rounded-2xl text-xs transition';
+            }
+
+            // Lịch 7 ngày trong tuần
+            const dayLabels = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+            const weekGrid = document.getElementById('weekStreakGrid');
+            weekGrid.innerHTML = '';
+            st.weekDays.forEach((lit, idx) => {
+                const cell = document.createElement('div');
+                cell.className = 'flex flex-col items-center gap-1';
+                cell.innerHTML = `
+                    <span class="text-[10px] font-bold ${lit ? 'text-amber-300' : 'text-gray-400'}">${dayLabels[idx]}</span>
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center text-sm ${
+                        lit
+                            ? 'bg-gradient-to-br from-flame-500 to-amber-400 text-white shadow-md'
+                            : 'bg-white/10 text-gray-500 border border-white/10'
+                    }">
+                        ${lit ? '🔥' : '•'}
+                    </div>
+                `;
+                weekGrid.appendChild(cell);
+            });
+
+            // Danh sách Chuỗi Hội Nhóm / Lớp Học / Cặp Đôi
+            const groupContainer = document.getElementById('groupStreaksContainer');
+            groupContainer.innerHTML = '';
+            appState.groups.forEach(g => {
+                const typeLabel = g.type === 'class' ? '🏫 Tập thể Lớp' : (g.type === 'duo' ? '🤝 Cặp đôi' : '👥 Hội nhóm');
+                const pct = Math.round((g.membersLit / Math.max(1, g.membersTotal)) * 100);
+
+                const card = document.createElement('div');
+                card.className = `bg-white rounded-3xl p-4 shadow-sm border-2 transition ${
+                    g.litByMeToday ? 'border-emerald-200' : 'border-flame-200'
+                }`;
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-cream text-sage-700">${typeLabel}</span>
+                                <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">🧠 ${g.aiTrained} mẫu AI</span>
+                            </div>
+                            <h4 class="text-sm font-black text-gray-900 mt-1 truncate">${escapeHtml(g.name)}</h4>
+                        </div>
+                        <div class="text-right shrink-0 bg-flame-50 border border-flame-100 px-2.5 py-1 rounded-2xl">
+                            <div class="text-base font-black text-flame-600 leading-none">🔥 ${g.streak}</div>
+                            <div class="text-[9px] font-bold text-flame-500 mt-0.5">ngày chuỗi</div>
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <div class="flex justify-between text-[11px] font-semibold text-gray-500 mb-1">
+                            <span>Tiến độ thắp lửa hôm nay</span>
+                            <span class="font-extrabold text-sage-800">${g.membersLit}/${g.membersTotal} bạn (${pct}%)</span>
+                        </div>
+                        <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-flame-500 to-amber-400 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 flex gap-2">
+                        <button type="button" data-action="light" class="flex-1 py-2.5 px-3 rounded-2xl text-xs font-extrabold transition active:scale-95 ${
+                            g.litByMeToday
+                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                : 'bg-gradient-to-r from-flame-500 to-amber-500 text-white shadow-sm'
+                        }">
+                            ${g.litByMeToday ? '✓ Đã thắp lửa hôm nay' : '🔥 Tiếp lửa nhóm ngay (+10đ)'}
+                        </button>
+                        <button type="button" data-action="copy" class="px-3 py-2.5 rounded-2xl bg-cream hover:bg-sage-100 text-sage-800 text-xs font-bold border border-sage-200 transition">
+                            Mã: ${escapeHtml(g.code)}
+                        </button>
+                    </div>
+                `;
+
+                card.querySelector('[data-action="light"]').addEventListener('click', () => lightGroupStreak(g.id));
+                card.querySelector('[data-action="copy"]').addEventListener('click', () => copyGroupInvite(g.code, g.name));
+
+                // Nút vẫy tay nhắc bạn giữ chuỗi
+                if (g.pendingFriends && g.pendingFriends.length > 0) {
+                    const nudgeWrap = document.createElement('div');
+                    nudgeWrap.className = 'mt-3 pt-2.5 border-t border-gray-100';
+                    const titleP = document.createElement('p');
+                    titleP.className = 'text-[10px] font-bold text-gray-400 mb-1.5';
+                    titleP.textContent = 'Chưa điểm danh hôm nay (bấm để vẫy tay nhắc):';
+                    nudgeWrap.appendChild(titleP);
+
+                    const chipRow = document.createElement('div');
+                    chipRow.className = 'flex flex-wrap gap-1.5';
+                    g.pendingFriends.forEach(friendName => {
+                        const nudged = g.nudgedFriends && g.nudgedFriends.includes(friendName);
+                        const chip = document.createElement('button');
+                        chip.type = 'button';
+                        chip.className = `px-2.5 py-1 rounded-full text-[10px] font-bold transition ${
+                            nudged
+                                ? 'bg-gray-100 text-gray-400'
+                                : 'bg-flame-50 hover:bg-flame-100 text-flame-600 border border-flame-200 active:scale-95'
+                        }`;
+                        chip.textContent = nudged ? `✓ Đã nhắc ${friendName}` : `👋 Nhắc ${friendName}`;
+                        chip.addEventListener('click', () => nudgeFriend(g.id, friendName));
+                        chipRow.appendChild(chip);
+                    });
+                    nudgeWrap.appendChild(chipRow);
+                    card.appendChild(nudgeWrap);
+                }
+
+                groupContainer.appendChild(card);
+            });
+
+            // Bảng xếp hạng các lớp
+            const lbContainer = document.getElementById('schoolLeaderboard');
+            lbContainer.innerHTML = '';
+            if (appState.groups[0]) {
+                SCHOOL_LEADERBOARD[0].streak = appState.groups[0].streak;
+                SCHOOL_LEADERBOARD[0].aiSamples = 17 + appState.aiBrain.learnedItems.length;
+            }
+            SCHOOL_LEADERBOARD.forEach(row => {
+                const medal = row.rank === 1 ? '🥇' : (row.rank === 2 ? '🥈' : (row.rank === 3 ? '🥉' : `#${row.rank}`));
+                const el = document.createElement('div');
+                el.className = `flex items-center justify-between p-2.5 rounded-2xl border ${
+                    row.isMine ? 'bg-flame-50/70 border-flame-200' : 'bg-cream border-transparent'
+                }`;
+                el.innerHTML = `
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="text-base font-black w-6 text-center">${medal}</span>
+                        <div class="min-w-0">
+                            <p class="text-xs font-extrabold text-gray-800 truncate">${escapeHtml(row.name)} ${row.isMine ? '<span class="text-flame-600">(Lớp bạn)</span>' : ''}</p>
+                            <p class="text-[10px] font-semibold text-gray-500">🧠 Đã dạy AI ${row.aiSamples} mẫu rác</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-black text-flame-600 bg-white px-2.5 py-1 rounded-xl border border-flame-100 shrink-0">🔥 ${row.streak}</span>
+                `;
+                lbContainer.appendChild(el);
+            });
+
+            // Bảng tin hoạt động (Eco-Feed)
+            const feedEl = document.getElementById('ecoFeedContainer');
+            feedEl.innerHTML = '';
+            appState.feed.forEach(post => {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-3xl p-4 shadow-sm border border-sage-100 space-y-2.5';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-full bg-sage-100 flex items-center justify-center text-lg">${escapeHtml(post.avatar)}</div>
+                            <div>
+                                <p class="text-xs font-extrabold text-gray-900">${escapeHtml(post.user)}</p>
+                                <p class="text-[10px] text-gray-400 font-medium">${escapeHtml(post.time)}</p>
+                            </div>
+                        </div>
+                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-flame-50 text-flame-600 border border-flame-100">${escapeHtml(post.streakBadge)}</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-gray-700 leading-relaxed">${escapeHtml(post.text)}</p>
+                    <div class="flex items-center justify-between pt-1">
+                        <span class="text-[10px] font-bold px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-800">${escapeHtml(post.tag)}</span>
+                        <button type="button" class="feed-fire-btn flex items-center gap-1 px-3 py-1 rounded-full text-xs font-extrabold transition active:scale-95 ${
+                            post.firedByMe
+                                ? 'bg-flame-500 text-white shadow-sm'
+                                : 'bg-cream text-gray-600 hover:bg-flame-50 hover:text-flame-600'
+                        }">
+                            <span>🔥</span> <span>${post.fires}</span>
+                        </button>
+                    </div>
+                `;
+                card.querySelector('.feed-fire-btn').addEventListener('click', () => toggleFeedFire(post.id));
+                feedEl.appendChild(card);
+            });
+        }
+
+        function updateStreakCountdown() {
+            const now = new Date();
+            const midnight = new Date(now);
+            midnight.setHours(23, 59, 59, 999);
+            const diff = Math.max(0, Math.floor((midnight - now) / 1000));
+            const h = String(Math.floor(diff / 3600)).padStart(2, '0');
+            const m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+            const s = String(diff % 60).padStart(2, '0');
+            const el = document.getElementById('streakCountdown');
+            if (el) el.textContent = `${h}:${m}:${s}`;
+        }
+
+        /* =====================================================================
+           7. BỘ NÃO AI QUÉT RÁC TRƯỜNG HỌC & CƠ CHẾ TỰ HỌC HỎI
+           ===================================================================== */
+        async function initTFModel() {
+            if (mobileNetModel || mobileNetLoading) return;
+            if (typeof mobilenet === 'undefined' || typeof tf === 'undefined') return;
+            mobileNetLoading = true;
+            try {
+                mobileNetModel = await mobilenet.load({ version: 2, alpha: 0.5 });
+                const statusEl = document.getElementById('aiEngineStatus');
+                if (statusEl) {
+                    statusEl.textContent = '✨ AI Deep Learning (MobileNet) + Tự học sẵn sàng';
+                }
+            } catch (err) {
+                console.warn('Chạy chế độ AI cục bộ ngoại tuyến:', err);
+            } finally {
+                mobileNetLoading = false;
+            }
+        }
+
+        function getAllKnowledge() {
+            return [...appState.aiBrain.learnedItems, ...SCHOOL_TRASH_DB];
+        }
+
+        function normalizeVi(str) {
+            return (str || '')
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/đ/g, 'd')
+                .trim();
+        }
+
+        function extractImageFeatureVector(mediaEl) {
+            try {
+                const canvas = document.getElementById('featureCanvas');
+                const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                ctx.clearRect(0, 0, 64, 64);
+                ctx.drawImage(mediaEl, 0, 0, 64, 64);
+                const imgData = ctx.getImageData(0, 0, 64, 64).data;
+
+                const vec = new Array(12).fill(0);
+                const counts = [0, 0, 0, 0];
+
+                for (let y = 0; y < 64; y++) {
+                    for (let x = 0; x < 64; x++) {
+                        const idx = (y * 64 + x) * 4;
+                        const q = (y >= 32 ? 2 : 0) + (x >= 32 ? 1 : 0);
+                        vec[q * 3] += imgData[idx] / 255;
+                        vec[q * 3 + 1] += imgData[idx + 1] / 255;
+                        vec[q * 3 + 2] += imgData[idx + 2] / 255;
+                        counts[q]++;
+                    }
+                }
+                for (let q = 0; q < 4; q++) {
+                    if (counts[q] > 0) {
+                        vec[q * 3] = Number((vec[q * 3] / counts[q]).toFixed(4));
+                        vec[q * 3 + 1] = Number((vec[q * 3 + 1] / counts[q]).toFixed(4));
+                        vec[q * 3 + 2] = Number((vec[q * 3 + 2] / counts[q]).toFixed(4));
+                    }
+                }
+                return vec;
+            } catch (err) {
+                return null;
+            }
+        }
+
+        function cosineSimilarity(v1, v2) {
+            if (!v1 || !v2 || v1.length !== v2.length) return 0;
+            let dot = 0, n1 = 0, n2 = 0;
+            for (let i = 0; i < v1.length; i++) {
+                dot += v1[i] * v2[i];
+                n1 += v1[i] * v1[i];
+                n2 += v2[i] * v2[i];
+            }
+            if (n1 === 0 || n2 === 0) return 0;
+            return dot / (Math.sqrt(n1) * Math.sqrt(n2));
+        }
+
+        function matchByKeywords(queryText) {
+            const norm = normalizeVi(queryText);
+            if (!norm) return null;
+
+            const all = getAllKnowledge();
+            let bestItem = null;
+            let bestScore = 0;
+
+            all.forEach(item => {
+                let score = 0;
+                const itemNameNorm = normalizeVi(item.name);
+                if (itemNameNorm.includes(norm) || norm.includes(itemNameNorm)) {
+                    score += 5;
+                }
+                (item.keywords || []).forEach(kw => {
+                    const kwNorm = normalizeVi(kw);
+                    if (kwNorm && (norm.includes(kwNorm) || kwNorm.includes(norm))) {
+                        score += 3;
+                    }
+                });
+                if (item.learned && score > 0) score += 1.5;
+
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestItem = item;
+                }
+            });
+
+            return bestItem ? { item: bestItem, score: bestScore } : null;
+        }
+
+        async function analyzeImageElement(imgOrVideoEl) {
+            const laser = document.getElementById('scanLaser');
+            const statusText = document.getElementById('scannerStatusText');
+            const resultCard = document.getElementById('scanResultCard');
+
+            resultCard.classList.add('hidden');
+            laser.classList.remove('hidden');
+            statusText.textContent = '🤖 AI đang trích xuất đặc trưng & đối chiếu Bộ nhớ Trường học...';
+
+            const currentVec = extractImageFeatureVector(imgOrVideoEl);
+            lastCapturedColorVec = currentVec;
+
+            await new Promise(resolve => setTimeout(resolve, 750));
+
+            let matched = null;
+            let confidence = 88;
+            let sourceLabel = '🧠 AI Phân tích thị giác';
+
+            // Bước A: Đối chiếu Bộ nhớ Tự Học (KNN Visual Vector)
+            if (currentVec) {
+                let bestSim = 0;
+                let bestLearned = null;
+                appState.aiBrain.learnedItems.forEach(item => {
+                    if (item.colorVec) {
+                        const sim = cosineSimilarity(currentVec, item.colorVec);
+                        if (sim > bestSim) {
+                            bestSim = sim;
+                            bestLearned = item;
+                        }
+                    }
+                });
+                if (bestLearned && bestSim >= 0.965) {
+                    matched = bestLearned;
+                    confidence = Math.min(99, Math.round(bestSim * 100));
+                    sourceLabel = `🎓 Nhận diện từ Bộ nhớ Tự Học (${bestLearned.taughtBy || 'Lớp 11B13'})`;
+                }
+            }
+
+            // Bước B: Dùng MobileNet Deep Learning (nếu đã tải xong)
+            if (!matched && mobileNetModel) {
+                try {
+                    const preds = await mobileNetModel.classify(imgOrVideoEl, 3);
+                    if (preds && preds.length > 0) {
+                        for (const p of preds) {
+                            const found = matchByKeywords(p.className);
+                            if (found) {
+                                matched = found.item;
+                                confidence = Math.min(98, Math.max(82, Math.round(p.probability * 100 + 25)));
+                                sourceLabel = `⚡ Deep Learning nhận diện (${p.className.split(',')[0]})`;
+                                break;
+                            }
+                        }
+                    }
+                } catch (err) {
+                    console.warn('Fallback ngoại tuyến:', err);
+                }
+            }
+
+            // Bước C: Dự phòng phân tích sắc độ thông minh
+            if (!matched) {
+                let fallbackIdx = 0;
+                if (currentVec) {
+                    const avgR = (currentVec[0] + currentVec[3] + currentVec[6] + currentVec[9]) / 4;
+                    const avgG = (currentVec[1] + currentVec[4] + currentVec[7] + currentVec[10]) / 4;
+                    const avgB = (currentVec[2] + currentVec[5] + currentVec[8] + currentVec[11]) / 4;
+                    if (avgR > 0.72 && avgG > 0.72 && avgB > 0.72) fallbackIdx = 2;
+                    else if (avgG > avgR && avgG > avgB) fallbackIdx = 6;
+                    else if (avgB > avgR) fallbackIdx = 0;
+                    else fallbackIdx = 1;
+                }
+                matched = SCHOOL_TRASH_DB[fallbackIdx];
+                confidence = 78;
+                sourceLabel = '🤖 AI Ước đoán sơ bộ (Bấm "Dạy lại AI" nếu chưa đúng!)';
+            }
+
+            laser.classList.add('hidden');
+            displayScanResult(matched, confidence, sourceLabel);
+        }
+
+        function runQuickScan(item, customConfidence = null, customSource = null) {
+            stopLiveCamera();
+            const laser = document.getElementById('scanLaser');
+            const statusText = document.getElementById('scannerStatusText');
+            const resultCard = document.getElementById('scanResultCard');
+            const previewImg = document.getElementById('previewUploadImg');
+
+            previewImg.classList.add('hidden');
+            lastCapturedColorVec = null;
+            resultCard.classList.add('hidden');
+            laser.classList.remove('hidden');
+            statusText.textContent = `🤖 AI đang đối chiếu "${item.name}" trong dữ liệu 5R...`;
+
+            setTimeout(() => {
+                laser.classList.add('hidden');
+                const conf = customConfidence || (item.learned ? 98 : 95);
+                const src = customSource || (item.learned
+                    ? `🎓 Đã học từ lớp học (${item.taughtBy || 'Lớp 11B13'})`
+                    : '🧠 AI Phân loại Rác Trường Học');
+                displayScanResult(item, conf, src);
+            }, 600);
+        }
+
+        function displayScanResult(item, confidence, sourceLabel) {
+            lastScanResult = item;
+            scanFeedbackGiven = false;
+
+            appState.aiBrain.totalScans += 1;
+            saveState();
+            renderAiBrainStats();
+
+            const binInfo = BIN_META[item.bin] || BIN_META.residual;
+            document.getElementById('scannerStatusText').textContent = `Đã phân tích: ${item.name}`;
+            document.getElementById('resSourceBadge').textContent = sourceLabel;
+            document.getElementById('resConfidence').textContent = `${confidence}%`;
+            document.getElementById('resTitle').textContent = item.name;
+            document.getElementById('resIcon').textContent = item.icon || '♻️';
+
+            const binBadge = document.getElementById('resBinBadge');
+            binBadge.textContent = binInfo.label;
+            binBadge.className = `inline-block px-2.5 py-1 rounded-xl text-[11px] font-extrabold border ${binInfo.classes}`;
+
+            document.getElementById('resR5Badge').textContent = item.r5 || '5R';
+            document.getElementById('resGuide').textContent = item.guide;
+            document.getElementById('resTip').textContent = item.tip || '💡 Cảm ơn bạn đã phân loại rác đúng cách tại trường!';
+
+            const confirmBtn = document.getElementById('confirmAiRightBtn');
+            confirmBtn.disabled = false;
+            confirmBtn.textContent = '👍 Chính xác (+10đ)';
+            confirmBtn.className = 'bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold py-2.5 px-3 rounded-2xl text-xs transition shadow-sm';
+
+            document.getElementById('scanResultCard').classList.remove('hidden');
+            playChime('scan');
+        }
+
+        function confirmAiPrediction() {
+            if (scanFeedbackGiven || !lastScanResult) return;
+            scanFeedbackGiven = true;
+
+            appState.aiBrain.correctCount += 1;
+            appState.bonusPoints += 10;
+
+            const justUnlocked = markDailyConditionMet('scan');
+            playChime(justUnlocked ? 'flame' : 'success');
+
+            const confirmBtn = document.getElementById('confirmAiRightBtn');
+            confirmBtn.disabled = true;
+            confirmBtn.textContent = '✓ Đã xác nhận & Cộng điểm';
+            confirmBtn.className = 'bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold py-2.5 px-3 rounded-2xl text-xs cursor-default';
+
+            saveState();
+            renderAiBrainStats();
+            renderHome(true);
+            renderStreaks();
+
+            if (justUnlocked) {
+                showToast('✨ +10đ & Đã mở khóa điểm danh! Vào tab Chuỗi 🔥 để thắp lửa ngay nhé.');
+            } else {
+                showToast(`♻️ +10 điểm xanh! AI đã củng cố độ chính xác cho "${lastScanResult.name}".`);
+            }
+        }
+
+        async function startLiveCamera() {
+            const video = document.getElementById('liveCameraVideo');
+            const controls = document.getElementById('liveCameraControls');
+            const placeholder = document.getElementById('scannerPlaceholder');
+            const previewImg = document.getElementById('previewUploadImg');
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showToast('Thiết bị chưa hỗ trợ Camera trực tiếp. Hãy dùng nút "Tải ảnh rác" nhé!');
+                return;
+            }
+            try {
+                liveMediaStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: { ideal: 'environment' } },
+                    audio: false
+                });
+                video.srcObject = liveMediaStream;
+                video.classList.remove('hidden');
+                controls.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+                previewImg.classList.add('hidden');
+                showToast('📹 Đã mở Camera AI! Đưa vật phẩm vào khung ngắm.');
+            } catch (err) {
+                showToast('Chưa thể mở Camera (chưa cấp quyền). Bạn có thể dùng "Tải ảnh rác" hoặc gõ tên rác!');
+            }
+        }
+
+        function stopLiveCamera() {
+            if (liveMediaStream) {
+                liveMediaStream.getTracks().forEach(t => t.stop());
+                liveMediaStream = null;
+            }
+            document.getElementById('liveCameraVideo').classList.add('hidden');
+            document.getElementById('liveCameraControls').classList.add('hidden');
+            document.getElementById('scannerPlaceholder').classList.remove('hidden');
+        }
+
+        function captureLiveFrame() {
+            const video = document.getElementById('liveCameraVideo');
+            if (!video || video.readyState < 2) {
+                showToast('Camera đang lấy nét, vui lòng thử lại sau 1 giây...');
+                return;
+            }
+            const snapCanvas = document.createElement('canvas');
+            snapCanvas.width = video.videoWidth || 320;
+            snapCanvas.height = video.videoHeight || 240;
+            snapCanvas.getContext('2d').drawImage(video, 0, 0, snapCanvas.width, snapCanvas.height);
+
+            const previewImg = document.getElementById('previewUploadImg');
+            previewImg.onload = () => {
+                previewImg.classList.remove('hidden');
+                stopLiveCamera();
+                analyzeImageElement(previewImg);
+            };
+            previewImg.src = snapCanvas.toDataURL('image/jpeg', 0.85);
+        }
+
+        /* =====================================================================
+           8. MODAL DẠY AI HỌC RÁC MỚI & THƯ VIỆN BỘ NHỚ AI
+           ===================================================================== */
+        function openTrainModal(prefillName = '') {
+            document.getElementById('trainName').value = prefillName || '';
+            document.getElementById('trainGuide').value = '';
+            document.getElementById('trainVisualNotice').classList.toggle('hidden', !lastCapturedColorVec);
+            document.getElementById('trainAiModal').classList.remove('hidden');
+        }
+
+        function openTrainModalFromCurrent() {
+            openTrainModal(lastScanResult ? lastScanResult.name : '');
+        }
+
+        function closeTrainModal() {
+            document.getElementById('trainAiModal').classList.add('hidden');
+        }
+
+        function openAiMemoryModal() {
+            const list = document.getElementById('aiMemoryList');
+            list.innerHTML = '';
+            const all = getAllKnowledge();
+            all.forEach(item => {
+                const binInfo = BIN_META[item.bin] || BIN_META.residual;
+                const row = document.createElement('div');
+                row.className = `p-3 rounded-2xl border flex items-center justify-between gap-2.5 ${
+                    item.learned ? 'bg-emerald-50/70 border-emerald-200' : 'bg-cream border-sage-100'
+                }`;
+                row.innerHTML = `
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="text-2xl shrink-0">${escapeHtml(item.icon || '♻️')}</span>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <p class="text-xs font-extrabold text-gray-900 truncate">${escapeHtml(item.name)}</p>
+                                ${item.learned ? '<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-emerald-600 text-white">MỚI HỌC</span>' : ''}
+                                ${item.colorVec ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-sky-100 text-sky-800">👁️ Có mẫu ảnh</span>' : ''}
+                            </div>
+                            <p class="text-[10px] font-semibold text-gray-500 mt-0.5 truncate">${binInfo.label}</p>
+                        </div>
+                    </div>
+                    <button type="button" class="test-mem-btn px-2.5 py-1.5 rounded-xl bg-white hover:bg-sage-100 border border-sage-200 text-[11px] font-bold text-sage-800 shrink-0">
+                        Thử AI
+                    </button>
+                `;
+                row.querySelector('.test-mem-btn').addEventListener('click', () => testFromMemory(item.id));
+                list.appendChild(row);
+            });
+            document.getElementById('aiMemoryModal').classList.remove('hidden');
+        }
+
+        function closeAiMemoryModal() {
+            document.getElementById('aiMemoryModal').classList.add('hidden');
+        }
+
+        function testFromMemory(itemId) {
+            const item = getAllKnowledge().find(x => x.id === itemId);
+            closeAiMemoryModal();
+            if (item) runQuickScan(item);
+        }
+
+        function renderAiBrainStats() {
+            const totalKnowledge = getAllKnowledge().length;
+            const acc = Math.min(99, Math.round((appState.aiBrain.correctCount / Math.max(1, appState.aiBrain.totalScans)) * 100));
+            document.getElementById('aiLevelBadge').textContent = `Lv.${getAiLevel()}`;
+            document.getElementById('aiMemoryCount').textContent = totalKnowledge;
+            document.getElementById('aiAccuracyStat').textContent = `${acc}%`;
+            document.getElementById('aiScansStat').textContent = appState.aiBrain.totalScans;
+            document.getElementById('aiLearnedStat').textContent = `+${appState.aiBrain.learnedItems.length} mẫu`;
+        }
+
+        function renderDemoTrashButtons() {
+            const container = document.getElementById('demoTrashButtons');
+            container.innerHTML = '';
+            const featured = [
+                ...appState.aiBrain.learnedItems.slice(0, 1),
+                ...SCHOOL_TRASH_DB.slice(0, 5)
+            ];
+            featured.forEach(item => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.addEventListener('click', () => runQuickScan(item));
+                btn.className = `flex items-center gap-2 rounded-2xl p-2.5 text-left transition active:scale-95 border ${
+                    item.learned
+                        ? 'bg-emerald-50 hover:bg-emerald-100 border-emerald-200'
+                        : 'bg-cream hover:bg-sage-50 border-sage-100'
+                }`;
+                btn.innerHTML = `
+                    <span class="text-lg shrink-0">${escapeHtml(item.icon || '♻️')}</span>
+                    <div class="min-w-0">
+                        <span class="block text-[11px] font-bold text-gray-800 truncate">${escapeHtml(item.name)}</span>
+                        ${item.learned ? '<span class="block text-[9px] font-extrabold text-emerald-700">🎓 Mẫu mới học</span>' : ''}
+                    </div>
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        /* =====================================================================
+           9. TAB TIẾT KIỆM ĐIỆN & TRẮC NGHIỆM XANH GIẢ TẠO
+           ===================================================================== */
+        function renderEnergy() {
+            const container = document.getElementById('energyToggles');
+            container.innerHTML = '';
+            let totalKwh = 0;
+            let totalCo2 = 0;
+
+            ENERGY_ITEMS.forEach(item => {
+                if (item.active) {
+                    totalKwh += item.kwh;
+                    totalCo2 += item.co2;
+                }
+                const row = document.createElement('button');
+                row.type = 'button';
+                row.addEventListener('click', () => {
+                    item.active = !item.active;
+                    playChime('success');
+                    renderEnergy();
+                });
+                row.className = `w-full flex items-center justify-between gap-3 p-3 rounded-2xl border text-left transition ${
+                    item.active ? 'bg-sage-50 border-sage-200' : 'bg-cream border-transparent'
+                }`;
+                row.innerHTML = `
+                    <span class="text-xs font-semibold text-gray-800 leading-snug">${escapeHtml(item.title)}</span>
+                    <div class="w-11 h-6 rounded-full p-0.5 transition shrink-0 ${item.active ? 'bg-sage-600' : 'bg-gray-300'}">
+                        <div class="w-5 h-5 rounded-full bg-white shadow transition-transform ${item.active ? 'translate-x-5' : 'translate-x-0'}"></div>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+
+            document.getElementById('energyKwh').textContent = `${totalKwh} kWh`;
+            document.getElementById('energyCo2').textContent = `${totalCo2.toFixed(1)} kg`;
+        }
+
+        function renderQuiz() {
+            const item = QUIZ_DATA[currentQuizIndex];
+            quizAnswered = false;
+            document.getElementById('quizCounter').textContent = `Câu ${currentQuizIndex + 1} / ${QUIZ_DATA.length}`;
+            document.getElementById('quizQuestion').textContent = item.q;
+            document.getElementById('quizFeedback').classList.add('hidden');
+            document.getElementById('nextQuizBtn').classList.add('hidden');
+        }
+
+        function answerQuiz(choice) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+            const item = QUIZ_DATA[currentQuizIndex];
+            const fb = document.getElementById('quizFeedback');
+            const isCorrect = choice === item.answer;
+
+            fb.classList.remove('hidden', 'bg-sage-50', 'text-sage-800', 'bg-amber-50', 'text-amber-900');
+            if (isCorrect) {
+                fb.classList.add('bg-sage-50', 'text-sage-800');
+                fb.innerHTML = `<strong>✓ Rất tinh tế! (+5 điểm)</strong><br>${escapeHtml(item.explain)}`;
+                appState.bonusPoints += 5;
+                playChime('success');
+                saveState();
+                renderHome();
+            } else {
+                fb.classList.add('bg-amber-50', 'text-amber-900');
+                fb.innerHTML = `<strong>💡 Góc nhìn cần lưu ý:</strong><br>${escapeHtml(item.explain)}`;
+            }
+            document.getElementById('nextQuizBtn').classList.remove('hidden');
+        }
+
+        function nextQuiz() {
+            currentQuizIndex = (currentQuizIndex + 1) % QUIZ_DATA.length;
+            renderQuiz();
+        }
+
+        /* =====================================================================
+           10. TAB SỐNG CHẬM (TRÍCH DẪN, HÍT THỞ & CAM KẾT)
+           ===================================================================== */
+        function renderQuote() {
+            const q = QUOTES[currentQuoteIndex];
+            document.getElementById('quoteText').textContent = q.text;
+            document.getElementById('quoteAuthor').textContent = q.author;
+        }
+
+        function nextQuote() {
+            currentQuoteIndex = (currentQuoteIndex + 1) % QUOTES.length;
+            renderQuote();
+        }
+
+        function copyCurrentQuote() {
+            const q = QUOTES[currentQuoteIndex];
+            const fullText = `${q.text} ${q.author}`;
+            const tempArea = document.createElement('textarea');
+            tempArea.value = fullText;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            try {
+                document.execCommand('copy');
+                playChime('success');
+                showToast('📋 Đã sao chép trích dẫn!');
+            } catch (err) {
+                showToast('Hãy bôi đen trích dẫn để sao chép nhé!');
+            }
+            document.body.removeChild(tempArea);
+        }
+
+        function toggleBreathing() {
+            const btn = document.getElementById('breathToggleBtn');
+            const circle = document.getElementById('breathCircle');
+            const label = document.getElementById('breathLabel');
+            const timerText = document.getElementById('breathTimerText');
+
+            if (breathInterval) {
+                clearInterval(breathInterval);
+                breathInterval = null;
+                breathSeconds = 60;
+                circle.classList.remove('animate-breathe');
+                label.textContent = 'Sẵn sàng';
+                timerText.textContent = 'Thời gian: 60 giây';
+                btn.textContent = 'Bắt đầu thư giãn';
+                return;
+            }
+
+            breathSeconds = 60;
+            circle.classList.add('animate-breathe');
+            btn.textContent = 'Dừng lại';
+            label.textContent = 'Hít vào sâu...';
+
+            breathInterval = setInterval(() => {
+                breathSeconds--;
+                timerText.textContent = `Còn lại: ${breathSeconds} giây`;
+                const cycle = (60 - breathSeconds) % 8;
+                label.textContent = cycle < 4 ? 'Hít vào sâu...' : 'Thở ra nhẹ...';
+
+                if (breathSeconds <= 0) {
+                    clearInterval(breathInterval);
+                    breathInterval = null;
+                    circle.classList.remove('animate-breathe');
+                    label.textContent = 'An lành 🌿';
+                    btn.textContent = 'Thư giãn thêm lần nữa';
+                    appState.bonusPoints += 5;
+                    playChime('success');
+                    saveState();
+                    renderHome();
+                    showToast('🌿 Hoàn thành 1 phút Sống chậm (+5 điểm xanh)!');
+                }
+            }, 1000);
+        }
+
+        function savePledge() {
+            const input = document.getElementById('pledgeInput');
+            const text = input.value.trim();
+            if (!text) {
+                showToast('Hãy viết một lời cam kết nhỏ trước khi lưu nhé!');
+                return;
+            }
+            appState.pledge = text;
+            appState.bonusPoints += 5;
+            input.value = '';
+            playChime('success');
+            saveState();
+            renderHome();
+            showToast('🌿 Đã lưu lời cam kết sống xanh (+5 điểm)!');
+        }
+
+        /* =====================================================================
+           11. ĐĂNG KÝ SỰ KIỆN FORM & KHỞI CHẠY ỨNG DỤNG
+           ===================================================================== */
+        function bindFormEvents() {
+            // Form thêm hành động 5R cá nhân
+            document.getElementById('customActionForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                const input = document.getElementById('customActionInput');
+                const val = input.value.trim();
+                if (!val) {
+                    showToast('Hãy nhập một hành động xanh bạn muốn làm nhé!');
+                    return;
+                }
+                appState.actions.unshift({
+                    id: 'custom_' + Date.now(),
+                    tag: 'Lớp 11B13',
+                    title: val,
+                    points: 10,
+                    plastic: 1,
+                    co2: 30,
+                    done: false
+                });
+                input.value = '';
+                saveState();
+                renderHome();
+                playChime('success');
+                showToast('✓ Đã thêm thử thách mới vào Vườn 5R!');
+            });
+
+            // Form tạo hội nhóm / cặp đôi mới
+            document.getElementById('createGroupForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                const name = document.getElementById('newGroupName').value.trim();
+                const type = document.getElementById('newGroupType').value;
+                const size = Math.max(2, parseInt(document.getElementById('newGroupSize').value, 10) || 4);
+                if (!name) return;
+
+                const code = 'RX-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+                appState.groups.unshift({
+                    id: 'g_' + Date.now(),
+                    name,
+                    type,
+                    code,
+                    streak: 1,
+                    membersTotal: size,
+                    membersLit: 1,
+                    litByMeToday: true,
+                    aiTrained: 0,
+                    pendingFriends: type === 'duo' ? ['Bạn thân'] : ['Thành viên mới'],
+                    nudgedFriends: []
+                });
+
+                document.getElementById('newGroupName').value = '';
+                closeCreateGroupModal();
+                playChime('flame');
+                saveState();
+                renderStreaks();
+                showToast(`🔥 Đã tạo nhóm "${name}" • Mã mời: ${code}`);
+            });
+
+            // Tải ảnh rác từ thiết bị
+            document.getElementById('trashImageInput').addEventListener('change', function (e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                stopLiveCamera();
+                const reader = new FileReader();
+                reader.onload = function (ev) {
+                    const img = document.getElementById('previewUploadImg');
+                    img.onload = () => {
+                        img.classList.remove('hidden');
+                        analyzeImageElement(img);
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+                e.target.value = '';
+            });
+
+            // Thanh hỏi AI bằng tên rác
+            document.getElementById('textScanForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                const input = document.getElementById('textScanInput');
+                const query = input.value.trim();
+                if (!query) {
+                    showToast('Hãy nhập tên món rác bạn muốn phân loại nhé!');
+                    return;
+                }
+                const found = matchByKeywords(query);
+                if (found) {
+                    runQuickScan(found.item, found.item.learned ? 99 : 96);
+                } else {
+                    showToast(`🤔 AI chưa biết "${query}". Hãy dạy AI ngay để nhận +15đ!`);
+                    openTrainModal(query);
+                }
+                input.value = '';
+            });
+
+            // Form dạy AI học rác mới
+            document.getElementById('trainAiForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                const name = document.getElementById('trainName').value.trim();
+                const bin = document.getElementById('trainBin').value;
+                const r5 = document.getElementById('trainR5').value;
+                const guide = document.getElementById('trainGuide').value.trim();
+                if (!name || !guide) return;
+
+                const iconByBin = { recycle: '♻️', organic: '🌿', hazard: '☢️', residual: '🗑️' };
+                const words = normalizeVi(name).split(/\s+/).filter(w => w.length >= 2);
+
+                const newLearnedItem = {
+                    id: 'learned_' + Date.now(),
+                    name,
+                    icon: iconByBin[bin] || '♻️',
+                    bin,
+                    r5,
+                    keywords: [normalizeVi(name), ...words],
+                    guide,
+                    tip: '🎓 Mẫu tri thức mới do học sinh lớp 11B13 huấn luyện cho AI trường học!',
+                    colorVec: lastCapturedColorVec ? [...lastCapturedColorVec] : null,
+                    learned: true,
+                    taughtBy: 'Bạn (Lớp 11B13)'
+                };
+
+                appState.aiBrain.learnedItems.unshift(newLearnedItem);
+                appState.aiBrain.correctCount += 1;
+                appState.bonusPoints += 15;
+
+                if (appState.groups[0]) {
+                    appState.groups[0].aiTrained += 1;
+                }
+
+                appState.feed.unshift({
+                    id: 'f_ai_' + Date.now(),
+                    user: 'Bạn • Lớp 11B13',
+                    avatar: '🧠',
+                    time: 'Vừa xong',
+                    streakBadge: `🔥 ${appState.streak.count} ngày`,
+                    text: `Vừa huấn luyện AI nhận diện thành công rác học đường mới: "${name}" (${BIN_META[bin].label})!`,
+                    tag: '🎓 Dạy AI +15đ',
+                    fires: 1,
+                    firedByMe: true
+                });
+
+                const justUnlocked = markDailyConditionMet('scan');
+                playChime('flame');
+
+                closeTrainModal();
+                saveState();
+                renderAiBrainStats();
+                renderDemoTrashButtons();
+                renderHome(true);
+                renderStreaks();
+
+                displayScanResult(newLearnedItem, 99, '🎓 AI vừa học xong & ghi nhớ thành công!');
+                if (justUnlocked) {
+                    showToast(`🧠 AI đã học "${name}" (+15đ) & Đã mở khóa điểm danh! Vào tab Chuỗi 🔥 để thắp lửa!`);
+                } else {
+                    showToast(`🧠 Tuyệt vời! AI đã học "${name}" (+15đ xanh). Thử quét lại xem!`);
+                }
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            bindFormEvents();
+            renderHome();
+            renderStreaks();
+            renderAiBrainStats();
+            renderDemoTrashButtons();
+            renderEnergy();
+            renderQuiz();
+            renderQuote();
+            updateStreakCountdown();
+            setInterval(updateStreakCountdown, 1000);
+            initTFModel();
+        });
+    </script>
+</body>
+</html>
